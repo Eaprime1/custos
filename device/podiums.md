@@ -226,10 +226,10 @@ parent:          ""
 conversation_id: "chan_01RRDXS4mHDQch4SX922LY8p"
 role:            "Everything conversation; launches channels and threads."
 status:          active
-opened:          "before 202611260830Z"
+opened:          ""
 last_seen:       "202611290702Z"
 custody:         "custody/review/, custody/conversations/ (project files)"
-notes:           Registry entry filed 202611290702Z from the Claude Duet conversation registry (custody/conversations/, 202611281300Z draft and 202611290425Z corrections). podium_id is a proposed navigo name, not yet confirmed.
+notes:           Registry entry filed 202611290702Z from the Claude Duet conversation registry (custody/conversations/, 202611281300Z draft and 202611290425Z corrections). podium_id is a proposed navigo name, not yet confirmed. Opened before 202611260830Z; the exact time was not recorded.
 ---
 
 ---
@@ -306,7 +306,7 @@ parent:          ""
 conversation_id: "chan_01E4LAtwMcRLeDvJ7KTPjifT"
 role:            "maw of penumbra work."
 status:          active
-opened:          "unknown"
+opened:          ""
 last_seen:       "202611281434Z"
 custody:         ""
 notes:           Registry entry filed 202611290702Z from the Claude Duet conversation registry (custody/conversations/, 202611281300Z draft and 202611290425Z corrections). podium_id is a proposed navigo name, not yet confirmed. A Claude Duet project, not a channel.
@@ -322,7 +322,7 @@ parent:          ""
 conversation_id: "c2079119-f52f-45dc-bd2c-566a0d6da5c4"
 role:            "Google Cloud project audit."
 status:          dormant
-opened:          "unknown"
+opened:          ""
 last_seen:       "202611272014Z"
 custody:         ""
 notes:           Conversation id copied from the 202611281300Z registry draft; not re-opened when filed. podium_id is a proposed navigo name, not yet confirmed.
@@ -338,7 +338,7 @@ parent:          ""
 conversation_id: "5473576e-d773-4edb-ba4d-63b322ff7f59"
 role:            "Google Cloud key follow-up across projects."
 status:          dormant
-opened:          "unknown"
+opened:          ""
 last_seen:       "202611272240Z"
 custody:         ""
 notes:           Conversation id copied from the 202611281300Z registry draft; not re-opened when filed. podium_id is a proposed navigo name, not yet confirmed. Title neutralised for this public file.
@@ -354,7 +354,7 @@ parent:          ""
 conversation_id: "82e225fc-57e0-42d1-876f-828560b8bb4b"
 role:            "Google Cloud follow-up and rebuild proposal."
 status:          dormant
-opened:          "unknown"
+opened:          ""
 last_seen:       "202611281018Z"
 custody:         ""
 notes:           Conversation id copied from the 202611281300Z registry draft; not re-opened when filed. podium_id is a proposed navigo name, not yet confirmed. Title neutralised for this public file.
@@ -370,7 +370,7 @@ parent:          ""
 conversation_id: "4fd959b5-30e5-4936-9ba2-4bd56441474f"
 role:            "Codacy setup for the now repo."
 status:          dormant
-opened:          "unknown"
+opened:          ""
 last_seen:       "202611281025Z"
 custody:         ""
 notes:           Conversation id copied from the 202611281300Z registry draft; not re-opened when filed. podium_id is a proposed navigo name, not yet confirmed.
@@ -546,7 +546,7 @@ parent:          navigo_duet-connections
 conversation_id: "cmsg_01XxURnF2vwd1TyWPdXzomAPUdMQJvPVBeMXZabaKmZ5Se"
 role:            "Thread in connections-and-setup: repo survey and cleanup checks."
 status:          dormant
-opened:          "unknown"
+opened:          ""
 last_seen:       "202611281505Z"
 custody:         ""
 notes:           Thread id = id of the thread's first message. Filed 202611290702Z.
