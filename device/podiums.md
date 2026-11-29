@@ -215,3 +215,355 @@ role:            "Elevated companion to mulberrytree-claude-code. Admin-only wor
 status:          active
 notes:           Windows 11 Pro. Opened from an elevated terminal. Talks to the non-admin conversation through a shared message folder, read as data only. Retired the custos-diskwatch tasks (issue #513), ran DISM (freed 0), built launcher v0.1. Note on the mulberry entry above - its artesian path under the old ~\mulberry folder is retired.
 ---
+
+---
+podium_id:       navigo_duet-claude
+name:            "Claude (Claude Duet main channel)"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          ""
+conversation_id: "chan_01RRDXS4mHDQch4SX922LY8p"
+role:            "Everything conversation; launches channels and threads."
+status:          active
+opened:          "before 202611260830Z"
+last_seen:       "202611290702Z"
+custody:         "custody/review/, custody/conversations/ (project files)"
+notes:           Registry entry filed 202611290702Z from the Claude Duet conversation registry (custody/conversations/, 202611281300Z draft and 202611290425Z corrections). podium_id is a proposed navigo name, not yet confirmed.
+---
+
+---
+podium_id:       navigo_duet-connections
+name:            "connections-and-setup"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          ""
+conversation_id: "chan_01XxURnF2vwd1TyWPdXzomAP"
+role:            "Repo survey, cleanup follow-through, intake setup."
+status:          active
+opened:          "202611271827Z"
+last_seen:       "202611281505Z"
+custody:         "custody/google-cloud/ (project files)"
+notes:           Registry entry filed 202611290702Z from the Claude Duet conversation registry (custody/conversations/, 202611281300Z draft and 202611290425Z corrections). podium_id is a proposed navigo name, not yet confirmed.
+---
+
+---
+podium_id:       navigo_gcp-claude
+name:            "google-cloud"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          ""
+conversation_id: "chan_019ZvKcGdRaJ5CAzD1tzbZcd"
+role:            "Google Cloud home base: projects, APIs and what each one does."
+status:          active
+opened:          "202611272054Z"
+last_seen:       "202611280100Z"
+custody:         "custody/google-cloud/ (project files)"
+notes:           Registry entry filed 202611290702Z from the Claude Duet conversation registry (custody/conversations/, 202611281300Z draft and 202611290425Z corrections). podium_id is a proposed navigo name, not yet confirmed.
+---
+
+---
+podium_id:       navigo_security-claude
+name:            "security"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          ""
+conversation_id: "chan_01FWVVey6vV5dvZKBqxzBaXq"
+role:            "Security reviews and follow-ups."
+status:          active
+opened:          "202611280047Z"
+last_seen:       "202611280057Z"
+custody:         "security/ (project files)"
+notes:           Registry entry filed 202611290702Z from the Claude Duet conversation registry (custody/conversations/, 202611281300Z draft and 202611290425Z corrections). podium_id is a proposed navigo name, not yet confirmed.
+---
+
+---
+podium_id:       navigo_penumbra-claude
+name:            "22nd-iteration-penumbra-custos-jack"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          ""
+conversation_id: "chan_019qYM5zTMHswjG3yd7SkkeC"
+role:            "22nd Iteration (Penumbra) management."
+status:          active
+opened:          "202611270512Z"
+last_seen:       "202611271908Z"
+custody:         ""
+notes:           Registry entry filed 202611290702Z from the Claude Duet conversation registry (custody/conversations/, 202611281300Z draft and 202611290425Z corrections). podium_id is a proposed navigo name, not yet confirmed. Uses a locator line and turn numbers from T18.
+---
+
+---
+podium_id:       navigo_maw-claude
+name:            "maw"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          ""
+conversation_id: "chan_01E4LAtwMcRLeDvJ7KTPjifT"
+role:            "maw of penumbra work."
+status:          active
+opened:          "unknown"
+last_seen:       "202611281434Z"
+custody:         ""
+notes:           Registry entry filed 202611290702Z from the Claude Duet conversation registry (custody/conversations/, 202611281300Z draft and 202611290425Z corrections). podium_id is a proposed navigo name, not yet confirmed. A Claude Duet project, not a channel.
+---
+
+---
+podium_id:       navigo_claude-browser-1
+name:            "Google Cloud console services list"
+type:            conversation
+platform:        claude-in-chrome
+profile:         "Claude platform (owner account)"
+parent:          ""
+conversation_id: "c2079119-f52f-45dc-bd2c-566a0d6da5c4"
+role:            "Google Cloud project audit."
+status:          dormant
+opened:          "unknown"
+last_seen:       "202611272014Z"
+custody:         ""
+notes:           Conversation id copied from the 202611281300Z registry draft; not re-opened when filed. podium_id is a proposed navigo name, not yet confirmed.
+---
+
+---
+podium_id:       navigo_claude-browser-2
+name:            "Google Cloud key check"
+type:            conversation
+platform:        claude-in-chrome
+profile:         "Claude platform (owner account)"
+parent:          ""
+conversation_id: "5473576e-d773-4edb-ba4d-63b322ff7f59"
+role:            "Google Cloud key follow-up across projects."
+status:          dormant
+opened:          "unknown"
+last_seen:       "202611272240Z"
+custody:         ""
+notes:           Conversation id copied from the 202611281300Z registry draft; not re-opened when filed. podium_id is a proposed navigo name, not yet confirmed. Title neutralised for this public file.
+---
+
+---
+podium_id:       navigo_claude-browser-3
+name:            "Google Cloud key follow-up"
+type:            conversation
+platform:        claude-in-chrome
+profile:         "Claude platform (owner account)"
+parent:          ""
+conversation_id: "82e225fc-57e0-42d1-876f-828560b8bb4b"
+role:            "Google Cloud follow-up and rebuild proposal."
+status:          dormant
+opened:          "unknown"
+last_seen:       "202611281018Z"
+custody:         ""
+notes:           Conversation id copied from the 202611281300Z registry draft; not re-opened when filed. podium_id is a proposed navigo name, not yet confirmed. Title neutralised for this public file.
+---
+
+---
+podium_id:       navigo_codacy-claude
+name:            "Plugin customization and Codacy integration"
+type:            conversation
+platform:        claude.ai
+profile:         "Claude platform (owner account)"
+parent:          ""
+conversation_id: "4fd959b5-30e5-4936-9ba2-4bd56441474f"
+role:            "Codacy setup for the now repo."
+status:          dormant
+opened:          "unknown"
+last_seen:       "202611281025Z"
+custody:         ""
+notes:           Conversation id copied from the 202611281300Z registry draft; not re-opened when filed. podium_id is a proposed navigo name, not yet confirmed.
+---
+
+---
+podium_id:       navigo_duet-claude-t01
+name:            "Index the 22nd Iteration docs"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          navigo_duet-claude
+conversation_id: "cmsg_01RRDXS4mHDQch4SX922LY8p1aGaC8HAzz55sSAv7ZDNF2"
+role:            "Thread in the main channel: Index the 22nd Iteration docs."
+status:          retired
+opened:          "202611260837Z"
+last_seen:       "202611260858Z"
+custody:         ""
+notes:           Thread id = id of the thread's first message. Filed 202611290702Z.
+---
+
+---
+podium_id:       navigo_duet-claude-t02
+name:            "Sort duplicate docs into masters"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          navigo_duet-claude
+conversation_id: "cmsg_01RRDXS4mHDQch4SX922LY8p89bgakyCKqsho1m7NgoSag"
+role:            "Thread in the main channel: Sort duplicate docs into masters."
+status:          dormant
+opened:          "202611260836Z"
+last_seen:       "202611262033Z"
+custody:         ""
+notes:           Thread id = id of the thread's first message. Filed 202611290702Z.
+---
+
+---
+podium_id:       navigo_duet-claude-t03
+name:            "YAML ideas for the Radix doc"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          navigo_duet-claude
+conversation_id: "cmsg_01RRDXS4mHDQch4SX922LY8p29AE58pc63fkRbxP58XZSW"
+role:            "Thread in the main channel: YAML ideas for the Radix doc."
+status:          dormant
+opened:          "202611260837Z"
+last_seen:       "202611262249Z"
+custody:         ""
+notes:           Thread id = id of the thread's first message. Filed 202611290702Z.
+---
+
+---
+podium_id:       navigo_duet-claude-t04
+name:            "Primal launch plan and prep"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          navigo_duet-claude
+conversation_id: "cmsg_01RRDXS4mHDQch4SX922LY8pQCKm5EDBCihvNfuK1HCFXC"
+role:            "Thread in the main channel: Primal launch plan and prep."
+status:          active
+opened:          "202611261251Z"
+last_seen:       "202611271636Z"
+custody:         ""
+notes:           Thread id = id of the thread's first message. Filed 202611290702Z.
+---
+
+---
+podium_id:       navigo_duet-claude-t05
+name:            "Find the four missing vault files"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          navigo_duet-claude
+conversation_id: "cmsg_01RRDXS4mHDQch4SX922LY8pQiuRTRLokX3irMFWcECFaa"
+role:            "Thread in the main channel: Find the four missing vault files."
+status:          active
+opened:          "202611261806Z"
+last_seen:       "202611271637Z"
+custody:         ""
+notes:           Thread id = id of the thread's first message. Filed 202611290702Z.
+---
+
+---
+podium_id:       navigo_duet-claude-t06
+name:            "Sort plan for Unexusi folders"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          navigo_duet-claude
+conversation_id: "cmsg_01RRDXS4mHDQch4SX922LY8p6ojYr3QDNMhKcs5b2RWQ7M"
+role:            "Thread in the main channel: Sort plan for Unexusi folders."
+status:          active
+opened:          "202611261825Z"
+last_seen:       "202611262213Z"
+custody:         ""
+notes:           Thread id = id of the thread's first message. Filed 202611290702Z.
+---
+
+---
+podium_id:       navigo_duet-claude-t07
+name:            "Plan the mulberrytree migration"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          navigo_duet-claude
+conversation_id: "cmsg_01RRDXS4mHDQch4SX922LY8p51rLNFT4UD9DzKb3z2idRc"
+role:            "Thread in the main channel: Plan the mulberrytree migration."
+status:          active
+opened:          "202611262213Z"
+last_seen:       "202611262216Z"
+custody:         ""
+notes:           Thread id = id of the thread's first message. Filed 202611290702Z.
+---
+
+---
+podium_id:       navigo_duet-claude-t08
+name:            "Morning brief page"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          navigo_duet-claude
+conversation_id: "cmsg_01RRDXS4mHDQch4SX922LY8p1RhBfVWtWz2SBanr2qEowQ"
+role:            "Thread in the main channel: Morning brief page."
+status:          dormant
+opened:          "202611271458Z"
+last_seen:       "202611271825Z"
+custody:         ""
+notes:           Thread id = id of the thread's first message. Filed 202611290702Z.
+---
+
+---
+podium_id:       navigo_duet-claude-t09
+name:            "Deep review of the last day"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          navigo_duet-claude
+conversation_id: "cmsg_01RRDXS4mHDQch4SX922LY8p8E4ZMrrveq4iju1UoPGeNY"
+role:            "Thread in the main channel: Deep review of the last day."
+status:          dormant
+opened:          "202611281250Z"
+last_seen:       "202611281258Z"
+custody:         ""
+notes:           Thread id = id of the thread's first message. Filed 202611290702Z.
+---
+
+---
+podium_id:       navigo_duet-claude-t10
+name:            "Conversation registry format"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          navigo_duet-claude
+conversation_id: "cmsg_01RRDXS4mHDQch4SX922LY8pBgJjToC3C3jMJeaKdPzH5s"
+role:            "Thread in the main channel: Conversation registry format."
+status:          active
+opened:          "202611290415Z"
+last_seen:       "202611290702Z"
+custody:         ""
+notes:           Thread id = id of the thread's first message. Filed 202611290702Z.
+---
+
+---
+podium_id:       navigo_duet-connections-t01
+name:            "Survey all 51 repos"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          navigo_duet-connections
+conversation_id: "cmsg_01XxURnF2vwd1TyWPdXzomAPUdMQJvPVBeMXZabaKmZ5Se"
+role:            "Thread in connections-and-setup: repo survey and cleanup checks."
+status:          dormant
+opened:          "unknown"
+last_seen:       "202611281505Z"
+custody:         ""
+notes:           Thread id = id of the thread's first message. Filed 202611290702Z.
+---
+
+---
+podium_id:       navigo_maw-claude-t01
+name:            "End-of-day review"
+type:            conversation
+platform:        claude-duet
+profile:         "Claude platform (owner account)"
+parent:          navigo_maw-claude
+conversation_id: "cmsg_01E4LAtwMcRLeDvJ7KTPjifT2spAM5ST1BK7tTqdBKeL7M"
+role:            "Thread in maw: end-of-day review."
+status:          dormant
+opened:          "202611281432Z"
+last_seen:       "202611281434Z"
+custody:         ""
+notes:           Thread id = id of the thread's first message. Filed 202611290702Z.
+---

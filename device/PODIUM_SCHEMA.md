@@ -9,12 +9,15 @@ app, or a conversation/session on some platform. Append entries to
 podium_id:       [slug — referenceable id, e.g. "pixel8", "mulberry", "custos-web-jolly-bohr"]
 name:            [human name, e.g. "Pixel 8 (Termux)", "Mulberry (Windows laptop)"]
 type:            [device | conversation | app | platform-stream]
-platform:        [termux | windows | vscode | claude.ai | console-api | claude-code-web | claude-code-cli | chatgpt | gemini | ...]
+platform:        [termux | windows | vscode | claude.ai | claude-duet | claude-in-chrome | console-api | claude-code-web | claude-code-cli | chatgpt | gemini | ...]
 profile:         [account/stream this runs under, e.g. "Claude platform (eaprime@gmail.com)", "console/API"]
 parent:          [parent podium_id, if this one runs on/inside another]
-conversation_id: [session/conversation id, or the "pandora seed" — first message — if applicable]
+conversation_id: [the id that opens it: session/conversation id, Claude Duet channel (chan_…) or thread (cmsg_… of its first message), claude.ai chat id, or the "pandora seed" — first message — if applicable]
 role:            [what this podium is for]
 status:          [active | dormant | retired]
+opened:          [optional: YYYYMMDDHHMM + Z (UTC) or P (Pacific) — when it first opened]
+last_seen:       [optional: YYYYMMDDHHMM + Z or P — last activity seen when the entry was written]
+custody:         [optional: paths of custody files it wrote]
 notes:           [dialect, skills, field of vision — whatever makes this podium distinct]
 ---
 ```
@@ -39,5 +42,10 @@ guessing. Entries can be extended later as more is learned about a podium.
 
 - Append only — never edit past entries except to update `status` or add
   `notes`.
+- Stamps in `opened` and `last_seen` always carry a zone letter: Z for UTC,
+  P for Pacific. A bare stamp is ambiguous (see prima-clock row 202610091052).
+- Public file: no email addresses, street addresses, location data, key
+  values or artifact ids for security work. Use neutral role text where a
+  conversation's own title describes security work.
 - One entry per podium. If a podium's role changes significantly, add a new
   `notes` line rather than rewriting history.
