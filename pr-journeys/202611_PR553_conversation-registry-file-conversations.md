@@ -1,7 +1,7 @@
 # PR Journey: #553 — Conversation registry: file conversations as podium entries
 
 **Repository:** Eaprime1/custos  
-**prima-clock:** 202611290840  
+**prima-clock:** 202611290843  
 **Branch:** `podiums/conversation-registry-202611290702` → `main`  
 **Author:** @Eaprime1  
 **State:** FINALIZED  
@@ -27,15 +27,12 @@ How: built from the 202611281300Z registry draft plus the 202611290425Z correcti
 | Event | prima-clock | Actor |
 |---|---|---|
 | Opened | 202611290704 | @Eaprime1 |
-| Finalized | 202611290840 | @Eaprime1 |
+| Finalized | 202611290843 | @Eaprime1 |
 
 ## CI Record
 
 | Check | Result |
 |---|---|
-| record | ⏭ |
-| record | ⏭ |
-| stamp | ✅ |
 | Codacy Static Code Analysis | ✅ |
 | DeepSource: Lua | ⏭ |
 | DeepSource: Apex | ⏭ |
@@ -47,24 +44,8 @@ How: built from the 202611281300Z registry draft plus the 202611290425Z correcti
 | DeepSource: PowerShell | ⏭ |
 | DeepSource: Objective-C | ⏭ |
 | DeepSource: Groovy | ⏭ |
-| record | ⏭ |
-| record | ⏭ |
-| stamp | ✅ |
-| stamp | ✅ |
 | DeepSource: Elixir | ⏭ |
-| record | ⏭ |
-| record | ⏭ |
-| stamp | ✅ |
-| stamp | ✅ |
 | GitGuardian Security Checks | ✅ |
-| final-oversight | ⏭ |
-| packet | ✅ |
-| scan | ✅ |
-| custos-speaks | ✅ |
-| scan | ✅ |
-| label | ✅ |
-| dependency-review | ✅ |
-| validate | ✅ |
 
 ## DeepSource Record
 
@@ -76,10 +57,10 @@ How: built from the 202611281300Z registry draft plus the 202611290425Z correcti
 
 | Dimension | Score | Note |
 |---|---|---|
-| Correctness | 5/5 | 32 CI check(s) — all passed |
+| Correctness | 5/5 | 13 CI check(s) — all passed |
 | Consistency | 5/5 | Template complete · ethics 5/5 |
-| Scope | 5/5 | 4 file(s) changed |
-| Verification | 5/5 | 32 check run(s) completed |
+| Scope | 5/5 | 5 file(s) changed |
+| Verification | 5/5 | 13 check run(s) completed |
 | **Valuation** | **High** | 20/20 |
 
 ## Ethics Check
@@ -99,6 +80,6 @@ Does each new conversation's first turn now write its own podium entry, so the r
 - @Eaprime1 · 202611290840 · sealed at finalize
 
 ---
-**prima-clock:** 202611290840  
+**prima-clock:** 202611290843  
 **witnessed:** true — 1 witness, sealed 202611290840 by @Eaprime1  
 *🌿 Custos — the shepherd closes the fold · ∰🌿*
