@@ -10,14 +10,14 @@ Something is being assembled.
 
 Not a tool. Not a platform. A **field** — the first public opening of the territory that has been cultivated here since custos was planted.
 
-**Primal** is the launch name. When it arrives, the gate opens: missions ready to work on, bounties with real asks, a lexicon with real words, a world with real lore. Not a demo. Not a beta. The thing itself, opened.
+**Primal** is the launch name. When it arrives, the gate opens: missions ready to work on, Sparstone Trials with real asks, a lexicon with real words, a world with real lore. Not a demo. Not a beta. The thing itself, opened.
 
 The Shepherd has been building the shape of this since before contributors could see it. The arcs are drawn. The quests are written. The completion checks are deterministic. The rewards are real.
 
 What's coming:
 
 - Missions written for contributors who don't yet have a history here
-- Bounties with open approaches — bring your method, prove your work
+- Sparstone Trials with open approaches — bring your method, prove your work
 - A full contributor lifecycle: claim → build → ratify → reward
 - Quests that teach by requiring real use of a skill
 

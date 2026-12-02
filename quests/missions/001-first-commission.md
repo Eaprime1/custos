@@ -25,13 +25,13 @@ This is how the practice begins.
 
 ## Objective
 
-Post a mission or bounty on GitHub Issues and receive a completed contribution.
+Post a mission or Sparstone Trial on GitHub Issues and receive a completed contribution.
 
 ## Tasks
 
 1. Browse `quests/missions/` to understand the mission arc structure.
 2. Identify something small that needs doing in the custos repo — a lore gap, a missing tool, an unfilled placeholder.
-3. Go to [GitHub Issues](https://github.com/eaprime1/custos/issues/new/choose) and choose the **Mission** or **Bounty** template.
+3. Go to [GitHub Issues](https://github.com/eaprime1/custos/issues/new/choose) and choose the **Mission** or **Sparstone Trial** template.
 4. Fill in the objective, deliverables, and completion check. Be specific.
 5. Submit the issue. It is now open to the Field.
 6. Claim it yourself, or wait for a contributor.
@@ -40,12 +40,13 @@ Post a mission or bounty on GitHub Issues and receive a completed contribution.
 ## Completion Check
 
 ```bash
-# Verify at least one closed issue with 'mission' or 'bounty' label exists,
+# Verify at least one closed issue with a 'mission' or 'sparstone-trial' label exists
+# ('bounty', the retired label, still counts so older closed issues stay valid),
 # via the GitHub API, falling back to gh only if curl finds nothing
-# Query GitHub API for closed issues with mission or bounty labels (with gh fallback)
-if command -v curl >/dev/null 2>&1 && curl -s "https://api.github.com/repos/eaprime1/custos/issues?state=closed" | grep -q -E '"name": "mission"|"name": "bounty"'; then
+# Query GitHub API for closed issues with mission, sparstone-trial or bounty labels (with gh fallback)
+if command -v curl >/dev/null 2>&1 && curl -s "https://api.github.com/repos/eaprime1/custos/issues?state=closed" | grep -q -E '"name": "mission"|"name": "sparstone-trial"|"name": "bounty"'; then
   echo "complete"
-elif command -v gh >/dev/null 2>&1 && { gh issue list --state closed --label "mission" --limit 1 2>/dev/null | grep -q . || gh issue list --state closed --label "bounty" --limit 1 2>/dev/null | grep -q .; }; then
+elif command -v gh >/dev/null 2>&1 && { gh issue list --state closed --label "mission" --limit 1 2>/dev/null | grep -q . || gh issue list --state closed --label "sparstone-trial" --limit 1 2>/dev/null | grep -q . || gh issue list --state closed --label "bounty" --limit 1 2>/dev/null | grep -q .; }; then
   echo "complete"
 else
   exit 1

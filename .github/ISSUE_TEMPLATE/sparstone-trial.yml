@@ -92,7 +92,7 @@ body:
       description: "The Sparstone or badge the first completer earns, plus XP rungs for everyone who completes it. Never a cash amount."
       placeholder: "Sparstone: <name> · XP: 3 rungs"
     validations:
-      required: false
+      required: true
 
   - type: markdown
     attributes:
