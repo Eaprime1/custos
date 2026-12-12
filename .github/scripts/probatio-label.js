@@ -56,7 +56,7 @@ async function onComment({ github, context, core }) {
   const { data: pr } = await github.rest.pulls.get({ ...repo, pull_number: number });
   await ensureLabel({ github, repo });
   await github.rest.issues.addLabels({ ...repo, issue_number: number, labels: [LABEL] });
-  const who = [...new Set(seals.map((s) => `^${s.navigo}`))].join(', ');
+  const who = [...new Set(seals.map((s) => `${CARET}${s.navigo}`))].join(', ');
   await upsert({ github, repo, number, body: sealComment(pr.head.sha.slice(0, 7), who) });
 }
 
