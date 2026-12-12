@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Scan for distressed lexemes
+      - name: Scan for unfinished markers
         run: bash tools/scan_lexeme.sh
         # Advisory — outputs findings but does not block merge.
-        # Distressed lexemes are invitations, not failures.
+        # Unfinished markers are invitations, not failures.

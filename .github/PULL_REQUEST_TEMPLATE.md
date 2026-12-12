@@ -21,7 +21,7 @@
 
 - [ ] Entity agency respected (human, AI, concept — all contributors credited)
 - [ ] Free to fork, remix, echo — no hidden ownership
-- [ ] `bash tools/scan_lexeme.sh` run — distressed lexemes addressed or intentional
+- [ ] `bash tools/scan_lexeme.sh` run — unfinished markers addressed or intentional
 - [ ] No unintended harm surface in tools or scripts
 - [ ] Shell inputs validated where applicable
 

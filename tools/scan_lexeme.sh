@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Scan for distressed lexemes — patterns that signal a fragment needs attention.
+# Scan for unfinished markers — working-note words that signal a fragment needs attention.
 # Not a linter. A listening tool.
+#
+# Name note [H-6, queue/future-forward/custos.md]: these are "unfinished markers".
+# "Distressed lexemes" is kept for weight-carrying words, listed in
+# atelier/lexemes/distressed-lexeme-list.md. This script does not scan those.
 set -euo pipefail
 
 ROOT="${1:-.}"
@@ -25,7 +29,7 @@ PHRASES=(
   "My Prima Terminal"
 )
 
-echo "Scanning for distressed lexemes in: $ROOT"
+echo "Scanning for unfinished markers in: $ROOT"
 echo ""
 
 FOUND=0
@@ -60,8 +64,8 @@ for PATTERN in "${PHRASES[@]}"; do
 done
 
 if [[ $FOUND -eq 0 ]]; then
-  echo "No distressed lexemes found."
+  echo "No unfinished markers found."
 fi
 
 echo "---"
-echo "Scan complete. Distressed lexemes are invitations, not failures."
+echo "Scan complete. Unfinished markers are invitations, not failures."
