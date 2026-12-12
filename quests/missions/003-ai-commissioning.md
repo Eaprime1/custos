@@ -30,7 +30,7 @@ Commission an AI model (Claude, ChatGPT, Gemini, or Copilot) to complete a missi
 
 ## Tasks
 
-1. Choose an open mission or bounty from GitHub Issues, or create a new one.
+1. Choose an open mission or Sparstone Trial from GitHub Issues, or create a new one.
 2. Choose an AI faction member (Claude Code, ChatGPT Canvas, Gemini, GitHub Copilot, or another).
 3. Write the commission prompt. Include:
    - The repo URL and branch to work from
