@@ -117,7 +117,9 @@ function readWords(rest) {
 
 const isEmpty = (body) => !body || !String(body).trim();
 const isBot = (o) => o.authorType === 'Bot';
-const notOwner = (o) => o.association !== undefined && !(o.allowed || ['OWNER']).includes(o.association);
+// Fails closed: a caller that passes no association gets no cues, so an owner-only cue
+// never runs on a comment whose author was not checked.
+const notOwner = (o) => !(o.allowed || ['OWNER']).includes(o.association);
 
 // Why a whole comment is not read at all, in the order the reasons are checked.
 const SKIP_RULES = [

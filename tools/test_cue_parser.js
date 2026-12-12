@@ -91,10 +91,10 @@ const rows = [
   ['bot author', '^claude ultima probatio', { association: 'OWNER', authorType: 'Bot' }, { cues: [], skipped: 'bot' }],
   ['allowed set widened', '^claude ultima probatio', { association: 'MEMBER', allowed: ['OWNER', 'MEMBER'] },
     { cues: [['^', 'claude', 'Ultima Probatio', null]] }],
-  ['no association given', '^claude ultima probatio', {}, { cues: [['^', 'claude', 'Ultima Probatio', null]] }],
+  ['no association given', '^claude ultima probatio', {}, { cues: [], skipped: 'not owner' }],
   ['empty body', '', OWNER, { cues: [], skipped: 'empty' }],
   ['whitespace body', '  \n ', OWNER, { cues: [], skipped: 'empty' }],
-  ['custom name list', '^bob ultima probatio', { names: ['bob'] }, { cues: [['^', 'bob', 'Ultima Probatio', null]] }],
+  ['custom name list', '^bob ultima probatio', { association: 'OWNER', names: ['bob'] }, { cues: [['^', 'bob', 'Ultima Probatio', null]] }],
 ];
 
 let failed = 0;
