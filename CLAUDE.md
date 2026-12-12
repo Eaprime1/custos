@@ -8,10 +8,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Not a software project with a build pipeline
 - No compilation and no package manager. Small test scripts live in `tools/`:
-  - `test_cue_parser.sh` (80 rows, needs Node)
+  - `test_cue_parser.sh` (88 rows, needs Node)
   - `test_footer_guards.sh` (16 checks, needs Node and PyYAML)
   - `test_final_oversight.js` (60 checks, needs Node)
-  - `test_probatio_label.js` (15 rows, needs Node)
+  - `test_probatio_label.js` (17 rows, needs Node)
   - `test_stamp_on_submit.js` (22 checks, needs Node)
   - `test_file_review.js` (30 rows, needs Node)
   - `test_seal_observation.sh` (9 rows, needs Node, Python 3 and PyYAML)
@@ -310,7 +310,7 @@ The reasoning is in `docs/issue-system.md` §4.
 **Seal and merge.** Navigo comments post under the owner's login, so the login by itself doesn't show the owner's consent.
 
 - `finalize-pr.yml` seals a PR when the owner comments the seal cue. The seal asks for a filed observation with `status: complete` (not for a bot's finalize).
-- `probatio-label.yml` reads the owner's `^name probatio` as the soft seal and sets `ready-for-oversight`. It seals nothing.
+- `probatio-label.yml` reads the owner's `^^^name probatio` as the soft seal and sets `ready-for-oversight`. It seals nothing.
 - `finalize` is the manual backup. The method is in `.claude/manual-finalize.md`, and the vocabulary is in `docs/latin-workflow-v2.md`.
 - The seal gate skips comments that carry the Claude Code footer.
 - The seal gate also skips cues inside quotes or code.

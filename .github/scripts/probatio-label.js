@@ -1,15 +1,15 @@
-// Soft seal: the owner's `^<name> probatio` marks a PR ready for oversight.
+// Soft seal: the owner's `^^^<name> probatio` marks a PR ready for oversight.
 // Plan: docs/latin-workflow-v2.md. The label is a signal. It never seals or merges.
 // The seal stays in finalize-pr.yml, on `ultima probatio`.
 
-const { parseComment } = require('./cue-parser.js');
+const { parseComment, CARET } = require('./cue-parser.js');
 
 const LABEL = 'ready-for-oversight';
 const MARK = '<!-- custos-probatio -->';
 
 // A soft-seal cue is a caret cue whose action is Probatio, without the Ultima modifier.
 function isSoftProbatio(cue) {
-  return cue.sigil === '^' && cue.action === 'Probatio' && !cue.modifiers.includes('Ultima');
+  return cue.sigil === CARET && cue.action === 'Probatio' && !cue.modifiers.includes('Ultima');
 }
 
 // Returns the cues that set the label, or an empty list. The parser skips bots,

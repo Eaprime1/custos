@@ -8,9 +8,12 @@
 //     association: comment.author_association, authorType: comment.user.type });
 //
 // Two forms are read, both only at the start of a line (up to three spaces in):
-//   ^<navigo> [<conversation-id>] <cue words>     the caret form, case-insensitive
+//   ^^^<navigo> [<conversation-id>] <cue words>   the caret form, case-insensitive
 //   @claude <cue words>                           the older form, kept for now
 // The caret form is the process cue. The older form stays during the transition.
+// The caret form is three carets with no space before the name. A single caret can
+// mean an exponent, so the owner ruled on 2026-12-12: only ^^^ from now on. A line
+// that starts with one, two or four carets is not a cue.
 //
 // This module only reads text. It never labels, seals or merges.
 
@@ -133,14 +136,16 @@ function skipReason(body, opts) {
   return hit ? hit[0] : null;
 }
 
-const CARET_RE = /^ {0,3}\^([A-Za-z][A-Za-z0-9_-]*)(?![A-Za-z0-9_-])(.*)$/;
+// Exactly three carets, then the name.
+const CARET = '^^^';
+const CARET_RE = /^ {0,3}\^\^\^([A-Za-z][A-Za-z0-9_-]*)(?![A-Za-z0-9_-])(.*)$/;
 const AT_RE = /^ {0,3}@(claude)(?![A-Za-z0-9_-])(.*)$/i;
 
 function matchLine(line) {
   const caret = line.match(CARET_RE);
   const at = !caret && line.match(AT_RE);
   const m = caret || at;
-  return m ? { sigil: caret ? '^' : '@', navigo: m[1].toLowerCase(), rest: m[2] } : null;
+  return m ? { sigil: caret ? CARET : '@', navigo: m[1].toLowerCase(), rest: m[2] } : null;
 }
 
 // One line -> null (not a cue), { rejected } or { cue }.
@@ -173,4 +178,4 @@ function parseComment(body, opts) {
   return out;
 }
 
-module.exports = { parseComment, strip, DEFAULT_NAMES, ACTIONS, MODIFIERS, VERBS };
+module.exports = { parseComment, strip, CARET, DEFAULT_NAMES, ACTIONS, MODIFIERS, VERBS };
