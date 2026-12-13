@@ -1,8 +1,8 @@
-// Soft seal: the owner's `^^^<name> probatio` marks a PR ready for oversight.
+// Soft seal: the owner's `^^^probatio` (everyone) or `^^^probatio <name>` marks a PR ready for oversight.
 // Plan: docs/latin-workflow-v2.md. The label is a signal. It never seals or merges.
 // The seal stays in finalize-pr.yml, on `ultima probatio`.
 
-const { parseComment, CARET } = require('./cue-parser.js');
+const { parseComment, CARET, OMNES } = require('./cue-parser.js');
 
 const LABEL = 'ready-for-oversight';
 const MARK = '<!-- custos-probatio -->';
@@ -17,6 +17,12 @@ function isSoftProbatio(cue) {
 function softSeals(body, authorType, association) {
   const read = parseComment(body, { authorType, association });
   return read.cues.filter(isSoftProbatio);
+}
+
+// Who the soft seal is addressed to, in words for the comment: everyone, or the names given.
+function addressees(seals) {
+  const names = [...new Set(seals.map((s) => s.navigo))];
+  return names.map((n) => (n === OMNES ? 'everyone (omnes)' : n)).join(', ');
 }
 
 function sealComment(head, who) {
@@ -56,7 +62,7 @@ async function onComment({ github, context, core }) {
   const { data: pr } = await github.rest.pulls.get({ ...repo, pull_number: number });
   await ensureLabel({ github, repo });
   await github.rest.issues.addLabels({ ...repo, issue_number: number, labels: [LABEL] });
-  const who = [...new Set(seals.map((s) => `${CARET}${s.navigo}`))].join(', ');
+  const who = addressees(seals);
   await upsert({ github, repo, number, body: sealComment(pr.head.sha.slice(0, 7), who) });
 }
 
@@ -70,4 +76,4 @@ async function onPush({ github, context, core }) {
   await upsert({ github, repo, number: pr.number, body: movedComment(pr.head.sha.slice(0, 7)) });
 }
 
-module.exports = { LABEL, MARK, isSoftProbatio, softSeals, onComment, onPush };
+module.exports = { LABEL, MARK, isSoftProbatio, softSeals, addressees, onComment, onPush };

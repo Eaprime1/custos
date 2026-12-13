@@ -1,6 +1,6 @@
 # Custos — Probatio Label
 #
-# The soft seal. When the owner comments `^^^<name> probatio` (or `^^^omnes probatio`)
+# The soft seal. When the owner comments `^^^probatio` (everyone) or `^^^probatio <name>`
 # on a PR, this sets the `ready-for-oversight` label and keeps one comment that
 # names the head commit. A push by a person takes the label off again, because
 # the soft seal covered the earlier head. A push by a bot leaves it.

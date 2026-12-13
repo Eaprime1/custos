@@ -8,10 +8,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Not a software project with a build pipeline
 - No compilation and no package manager. Small test scripts live in `tools/`:
-  - `test_cue_parser.sh` (88 rows, needs Node)
+  - `test_cue_parser.sh` (69 rows, needs Node)
   - `test_footer_guards.sh` (16 checks, needs Node and PyYAML)
   - `test_final_oversight.js` (60 checks, needs Node)
-  - `test_probatio_label.js` (17 rows, needs Node)
+  - `test_probatio_label.js` (22 rows, needs Node)
   - `test_stamp_on_submit.js` (22 checks, needs Node)
   - `test_file_review.js` (30 rows, needs Node)
   - `test_seal_observation.sh` (9 rows, needs Node, Python 3 and PyYAML)
@@ -227,7 +227,7 @@ Staging ground for what has crossed in from outside but hasn't found its place y
   - Also `auto-finalize` (bot PRs; its header says it skips drafts), `track-pr-failures`, `sovran-labels-sync`, `minimize-ecc-comments` (folds ecc-tools[bot] audit comments away as outdated) and three Pages or icon jobs.
   - `scan-lexeme.yml` — placeholder scan
   - `seal-path-tests.yml` — offline tests for the cue parser and the footer guards and the final-oversight rules, run when a seal-path file changes
-  - `probatio-label.yml` — the soft seal: the owner's `^^^name probatio` sets the `ready-for-oversight` label, and a person's push takes it off
+  - `probatio-label.yml` — the soft seal: the owner's `^^^probatio` (everyone) or `^^^probatio <name>` sets the `ready-for-oversight` label, and a person's push takes it off
   - `final-oversight.yml` — report-only last look before merge; runs only when a PR carries the `shepherds-arch` label (old name `final-oversight`, still accepted) and the owner approves the run in the `final-oversight` environment (see `docs/final-oversight.md`)
   - `workflow-lint.yml` — looks for `${{ }}` expressions pasted into `run:` scripts (expression injection) with `tools/check_workflow_injection.py`; adopted from hodie, runs when a workflow or the checker changes
   - `prima-witness.yml` — Prima-clock provenance scan on newly-added `.md` files. Advisory, ported/adapted from hodie's stricter `footer-witness.yml`. Unlike hodie's version, it's stateless: no bot commits, no accumulating state file.
@@ -310,7 +310,7 @@ The reasoning is in `docs/issue-system.md` §4.
 **Seal and merge.** Navigo comments post under the owner's login, so the login by itself doesn't show the owner's consent.
 
 - `finalize-pr.yml` seals a PR when the owner comments the seal cue. The seal asks for a filed observation with `status: complete` (not for a bot's finalize).
-- `probatio-label.yml` reads the owner's `^^^name probatio` as the soft seal and sets `ready-for-oversight`. It seals nothing.
+- `probatio-label.yml` reads the owner's `^^^probatio` (everyone) or `^^^probatio <name>` as the soft seal and sets `ready-for-oversight`. It seals nothing.
 - `finalize` is the manual backup. The method is in `.claude/manual-finalize.md`, and the vocabulary is in `docs/latin-workflow-v2.md`.
 - The seal gate skips comments that carry the Claude Code footer.
 - The seal gate also skips cues inside quotes or code.
