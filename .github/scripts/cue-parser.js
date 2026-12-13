@@ -8,9 +8,18 @@
 //     association: comment.author_association, authorType: comment.user.type });
 //
 // Two forms are read, both only at the start of a line (up to three spaces in):
-//   ^<navigo> [<conversation-id>] <cue words>     the caret form, case-insensitive
+//   ^^^<trigger> [<modifiers>] [<name>]           the caret form, case-insensitive
 //   @claude <cue words>                           the older form, kept for now
 // The caret form is the process cue. The older form stays during the transition.
+//
+// The caret form (owner's rulings 2026-12-12 and 2026-12-13):
+// - Three carets, no space, then a trigger word: ^^^probatio. A single caret can mean
+//   an exponent, so one, two or four carets are not a cue.
+// - ^^^ is omnes: a call for everyone's attention.
+// - Only trigger words start a cue for now (TRIGGERS). ^^^prima alone is not a cue.
+// - Modifiers follow the trigger: ^^^observatio prima, everyone makes a first observation.
+// - An optional plain name last assigns the work: ^^^probatio claude. No @ names, so
+//   nobody on GitHub is notified.
 //
 // This module only reads text. It never labels, seals or merges.
 
@@ -24,6 +33,8 @@ const ACTIONS = [
   'refice', 'semina', 'sustine',
 ];
 // confirmanda and supplenda qualify emenda: the thing to amend is a claim to confirm, or a step the road lacks.
+// In the caret form, ultima marks the final pass (owner's ruling 2026-12-13): only the changes the
+// work needs, no new development. ^^^observatio ultima claude = Claude's final observation.
 const MODIFIERS = ['prima', 'ultima', 'suprema', 'extrema', 'renovata', 'expeditus', 'confirmanda', 'supplenda'];
 const VERBS = ['disponi', 'petitio', 'placet', 'finalize', 'check', 'concordance', 'sync-labels'];
 // 3 to 12 characters after the dash, the same bound tools/session_id.sh check_own enforces
@@ -135,21 +146,67 @@ function skipReason(body, opts) {
   return hit ? hit[0] : null;
 }
 
-const CARET_RE = /^ {0,3}\^([A-Za-z][A-Za-z0-9_-]*)(?![A-Za-z0-9_-])(.*)$/;
+// Exactly three carets, then the trigger word.
+const CARET = '^^^';
+const CARET_RE = /^ {0,3}\^\^\^([A-Za-z][A-Za-z0-9_-]*)(?![A-Za-z0-9_-])(.*)$/;
+// Words that start a caret cue, for now. observatio follows the owner's own example
+// (^^^observatio prima); sigillum is the seal word the owner ruled in December 2026.
+const TRIGGERS = ['probatio', 'renovata', 'sigillum', 'recensio', 'observatio'];
+// Names that may close a caret cue to assign the work. Anything else is read as a modifier.
+const SEATS = ['claude', 'gemini', 'chatgpt', 'perplexity'];
+// With no name, a caret cue is addressed to everyone.
+const OMNES = 'omnes';
 const AT_RE = /^ {0,3}@(claude)(?![A-Za-z0-9_-])(.*)$/i;
 
 function matchLine(line) {
   const caret = line.match(CARET_RE);
-  const at = !caret && line.match(AT_RE);
-  const m = caret || at;
-  return m ? { sigil: caret ? '^' : '@', navigo: m[1].toLowerCase(), rest: m[2] } : null;
+  if (caret) return { sigil: CARET, head: caret[1].toLowerCase(), rest: caret[2] };
+  const at = line.match(AT_RE);
+  return at ? { sigil: '@', head: at[1].toLowerCase(), rest: at[2] } : null;
 }
 
-// One line -> null (not a cue), { rejected } or { cue }.
-function readLine(line, number, names) {
-  const m = matchLine(line);
-  if (!m) return null;
-  const { sigil, navigo } = m;
+// The last word, when it is a seat name, assigns the work; the rest are modifiers.
+function splitName(words, seats) {
+  const last = words[words.length - 1];
+  return seats.includes(last) ? { named: last, mods: words.slice(0, -1) } : { named: null, mods: words };
+}
+
+// Why the modifier words do not read, or null when they do.
+function modsError(mods, trigger, seats) {
+  if (mods.some((w) => seats.includes(w))) return 'name must come last';
+  const bad = mods.filter((w) => !MODIFIERS.includes(w) || w === trigger);
+  return bad.length ? `unrecognized words: ${bad.join(', ')}` : null;
+}
+
+// The words after a trigger: modifiers, then at most one seat name, last.
+function readCaretWords(trigger, rest, seats) {
+  const { named, mods } = splitName(tokenize(rest).map((t) => t.toLowerCase()), seats);
+  const error = modsError(mods, trigger, seats);
+  if (error) return { error };
+  return {
+    navigo: named || OMNES, action: cap(trigger), modifiers: mods.map(cap),
+    canonical: [trigger, ...mods].map(cap).join(' '),
+  };
+}
+
+// A caret line -> { rejected } or { cue }.
+function readCaret(m, number, seats) {
+  const { sigil, head } = m;
+  const rejected = (reason, navigo) => ({ rejected: { line: number, sigil, navigo: navigo || OMNES, reason } });
+  if (!TRIGGERS.includes(head)) return rejected('not a trigger word');
+  const read = readCaretWords(head, m.rest, seats);
+  if (read.error) return rejected(read.error);
+  return {
+    cue: {
+      line: number, sigil, navigo: read.navigo, id: null,
+      action: read.action, modifiers: read.modifiers, verb: null, canonical: read.canonical,
+    },
+  };
+}
+
+// An older-form line (@claude <cue words>) -> { rejected } or { cue }.
+function readAt(m, number, names) {
+  const { sigil, head: navigo } = m;
   if (!names.includes(navigo)) return { rejected: { line: number, sigil, navigo, reason: 'unknown navigo' } };
   const read = readWords(m.rest);
   if (read.error) return { rejected: { line: number, sigil, navigo, reason: read.error } };
@@ -161,18 +218,26 @@ function readLine(line, number, names) {
   };
 }
 
+// One line -> null (not a cue), { rejected } or { cue }.
+function readLine(line, number, names, seats) {
+  const m = matchLine(line);
+  if (!m) return null;
+  return m.sigil === CARET ? readCaret(m, number, seats) : readAt(m, number, names);
+}
+
 function parseComment(body, opts) {
   const o = opts || {};
   const names = (o.names || DEFAULT_NAMES).map((n) => n.toLowerCase());
+  const seats = (o.seats || SEATS).map((n) => n.toLowerCase());
   const out = { cues: [], rejected: [], skipped: skipReason(body, o) };
   if (out.skipped) return out;
 
   strip(String(body)).split('\n').forEach((line, i) => {
-    const r = readLine(line, i + 1, names);
+    const r = readLine(line, i + 1, names, seats);
     if (r?.cue) out.cues.push(r.cue);
     if (r?.rejected) out.rejected.push(r.rejected);
   });
   return out;
 }
 
-module.exports = { parseComment, strip, DEFAULT_NAMES, ACTIONS, MODIFIERS, VERBS };
+module.exports = { parseComment, strip, CARET, OMNES, TRIGGERS, SEATS, DEFAULT_NAMES, ACTIONS, MODIFIERS, VERBS };
