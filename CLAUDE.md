@@ -311,7 +311,11 @@ The reasoning is in `docs/issue-system.md` §4.
 
 - `finalize-pr.yml` seals a PR when the owner comments the seal cue. The seal asks for a filed observation with `status: complete` (not for a bot's finalize).
 - `probatio-label.yml` reads the owner's `^^^probatio` (everyone) or `^^^probatio <name>` as the soft seal and sets `ready-for-oversight`. It seals nothing.
-- Caret cues read `^^^<trigger> [modifiers] [name]`: `^^^` is everyone, the triggers are probatio, renovata, sigillum, recensio and observatio, and a plain name last assigns the work (no @ names). `ultima` marks the final pass: only the changes the work needs, no new development (`^^^observatio ultima claude`). `sigillum` is read but the seal stays manual for now.
+- Caret cues read `^^^<trigger> [modifiers] [name]`. `^^^` means everyone.
+  - Triggers: probatio, renovata, sigillum, recensio, observatio.
+  - A plain name last assigns the work. No @ names.
+  - `ultima` marks the final pass: only needed changes, no new development (`^^^observatio ultima claude`).
+  - `sigillum` is read, but the seal stays manual for now.
 - `finalize` is the manual backup. The method is in `.claude/manual-finalize.md`, and the vocabulary is in `docs/latin-workflow-v2.md`.
 - The seal gate skips comments that carry the Claude Code footer.
 - The seal gate also skips cues inside quotes or code.
