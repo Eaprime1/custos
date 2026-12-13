@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - No compilation and no package manager. Small test scripts live in `tools/`:
   - `test_cue_parser.sh` (72 rows, needs Node)
   - `test_footer_guards.sh` (21 checks, needs Node and PyYAML)
-  - `test_seal_cue.js` (49 rows: the seal forms and the calls the cue record logs)
+  - `test_seal_cue.js` (53 rows: the seal forms and the calls the cue record logs)
   - `test_final_oversight.js` (60 checks, needs Node)
   - `test_probatio_label.js` (22 rows, needs Node)
   - `test_stamp_on_submit.js` (22 checks, needs Node)

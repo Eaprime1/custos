@@ -55,6 +55,10 @@ const sealRows = [
   ['@claude finalize with punctuation seals', 'Thanks! @claude finalize.', OWNER, 'legacy'],
   ['@claude finalize across a line break seals (member)', '@claude\nfinalize', MEMBER, 'legacy'],
   ['finalizer is not finalize', '@claude finalizer', OWNER, null],
+  ['@claude with a comma before finalize does not seal', 'Thanks @claude, finalize later', MEMBER, null],
+  ['ultima with a comma before probatio does not seal', '@claude ultima, probatio', MEMBER, null],
+  ['ultima probatio with punctuation after seals', 'All good. @claude ultima probatio.', MEMBER, 'legacy'],
+  ['a word glued before ultima does not count', '@claude penultima probatio', MEMBER, null],
 ];
 
 const recordRows = [

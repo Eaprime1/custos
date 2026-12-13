@@ -31,19 +31,31 @@ function isSigillum(body, o) {
 // The manual backup: "finalize" alone on a line, nothing else on that line.
 const PLAIN_FINALIZE_RE = /^ {0,3}finalize[ \t]*$/im;
 
-// The older form, as the shell gate it replaces read it: "@claude finalize" as a
-// phrase, or @claude together with "ultima probatio". Read word by word (no regex
-// over the comment), with punctuation trimmed from each word's ends.
-const trimWord = (w) => w.replace(/^[^@a-z0-9_]+|[^a-z0-9_]+$/g, '');
-const wordsOf = (text) => text.toLowerCase().split(/\s+/).map(trimWord).filter(Boolean);
-const hasPair = (words, a, b) => words.some((w, i) => w === a && words[i + 1] === b);
+// The older form, exactly as the shell gate it replaces read it: "@claude finalize"
+// as a phrase, or @claude together with "ultima probatio". The first word must be
+// followed straight by whitespace ("@claude, finalize" does not seal); the second
+// may be followed by punctuation. Read word by word, with no regex over the comment.
+const isWordChar = (c) => c !== undefined && (
+  (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c === '_'
+);
+// The token ends with `word` (for ultima, with nothing word-like right before it).
+const endsWithWord = (token, word, boundary) => token.endsWith(word)
+  && (!boundary || !isWordChar(token[token.length - word.length - 1]));
+// The token starts with `word` and no word character follows it.
+const startsWithWord = (token, word) => token.startsWith(word) && !isWordChar(token[word.length]);
+const hasPhrase = (tokens, first, second, boundary) => tokens.some((t, i) => (
+  endsWithWord(t, first, boundary) && i + 1 < tokens.length && startsWithWord(tokens[i + 1], second)
+));
 
 const legacyAllowed = (o) => LEGACY_ALLOWED.includes(o.association) || o.login === 'github-actions[bot]';
-const legacyWords = (words) => hasPair(words, '@claude', 'finalize')
-  || (words.includes('@claude') && hasPair(words, 'ultima', 'probatio'));
+const legacyWords = (text) => {
+  const tokens = text.toLowerCase().split(/\s+/).filter(Boolean);
+  return hasPhrase(tokens, '@claude', 'finalize', false)
+    || (text.toLowerCase().includes('@claude') && hasPhrase(tokens, 'ultima', 'probatio', true));
+};
 
 function legacyForm(text, o) {
-  return legacyAllowed(o) && legacyWords(wordsOf(text)) ? 'legacy' : null;
+  return legacyAllowed(o) && legacyWords(text) ? 'legacy' : null;
 }
 
 // The owner's forms: ^^^sigillum, or finalize alone on a line.
