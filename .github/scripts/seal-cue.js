@@ -35,9 +35,8 @@ const PLAIN_FINALIZE_RE = /^ {0,3}finalize[ \t]*$/im;
 // as a phrase, or @claude together with "ultima probatio". The first word must be
 // followed straight by whitespace ("@claude, finalize" does not seal); the second
 // may be followed by punctuation. Read word by word, with no regex over the comment.
-const isWordChar = (c) => c !== undefined && (
-  (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c === '_'
-);
+const WORD_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789_';
+const isWordChar = (c) => c !== undefined && WORD_CHARS.includes(c);
 // The token ends with `word` (for ultima, with nothing word-like right before it).
 const endsWithWord = (token, word, boundary) => token.endsWith(word)
   && (!boundary || !isWordChar(token[token.length - word.length - 1]));
