@@ -33,12 +33,20 @@ const PLAIN_FINALIZE_RE = /^ {0,3}finalize[ \t]*$/im;
 
 // The older form, unchanged from the shell gate it replaces: "@claude finalize" as a
 // phrase, or @claude together with "ultima probatio".
-const AT_FINALIZE_RE = /@claude\s+finalize(?![A-Za-z0-9_])/i;
-const ULTIMA_PROBATIO_RE = /(^|[^A-Za-z0-9_])ultima\s+probatio(?![A-Za-z0-9_])/i;
+const AT_FINALIZE_RE = /@claude[ \t\r\n]+finalize(?![A-Za-z0-9_])/i;
+const ULTIMA_PROBATIO_RE = /(?<![A-Za-z0-9_])ultima[ \t\r\n]+probatio(?![A-Za-z0-9_])/i;
 function isLegacy(text, o) {
   const allowed = LEGACY_ALLOWED.includes(o.association) || o.login === 'github-actions[bot]';
   if (!allowed) return false;
-  return AT_FINALIZE_RE.test(text) || (/@claude/i.test(text) && ULTIMA_PROBATIO_RE.test(text));
+  if (AT_FINALIZE_RE.test(text)) return true;
+  return text.toLowerCase().includes('@claude') && ULTIMA_PROBATIO_RE.test(text);
+}
+
+// The owner's forms: ^^^sigillum, or finalize alone on a line.
+function ownerForm(raw, text, o) {
+  if (!isOwner(o)) return null;
+  if (isSigillum(raw, o)) return 'sigillum';
+  return PLAIN_FINALIZE_RE.test(text) ? 'finalize' : null;
 }
 
 // The form that seals, or null.
@@ -46,11 +54,8 @@ function sealForm(body, opts) {
   const o = opts || {};
   const raw = String(body || '');
   if (!raw.trim() || hasFooter(raw)) return null;
-  if (isOwner(o) && isSigillum(raw, o)) return 'sigillum';
   const text = strip(raw);
-  if (isOwner(o) && PLAIN_FINALIZE_RE.test(text)) return 'finalize';
-  if (isLegacy(text, o)) return 'legacy';
-  return null;
+  return ownerForm(raw, text, o) || (isLegacy(text, o) ? 'legacy' : null);
 }
 
 module.exports = { sealForm };

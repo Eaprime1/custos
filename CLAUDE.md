@@ -310,7 +310,11 @@ The reasoning is in `docs/issue-system.md` §4.
 
 **Seal and merge.** Navigo comments post under the owner's login, so the login by itself doesn't show the owner's consent.
 
-- `finalize-pr.yml` seals a PR when the owner comments `^^^sigillum`, or `finalize` alone on its own line (the manual backup). The older `@claude finalize` still seals for now. The rules are in `.github/scripts/seal-cue.js`. The seal asks for a filed observation with `status: complete` (not for a bot's finalize).
+- `finalize-pr.yml` seals a PR. The rules are in `.github/scripts/seal-cue.js`.
+  - The owner seals with `^^^sigillum`.
+  - The manual backup is `finalize`, alone on its own line.
+  - The older `@claude finalize` still seals for now.
+  - The seal asks for a filed observation with `status: complete`. A bot's finalize is not asked.
 - `probatio-label.yml` reads the owner's `^^^probatio` (everyone) or `^^^probatio <name>` as the soft seal and sets `ready-for-oversight`. It seals nothing.
 - Caret cues read `^^^<trigger> [modifiers] [name]`. `^^^` means everyone.
   - Triggers: probatio, renovata, sigillum, recensio, observatio.
