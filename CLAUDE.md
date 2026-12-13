@@ -9,7 +9,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Not a software project with a build pipeline
 - No compilation and no package manager. Small test scripts live in `tools/`:
   - `test_cue_parser.sh` (72 rows, needs Node)
-  - `test_footer_guards.sh` (16 checks, needs Node and PyYAML)
+  - `test_footer_guards.sh` (21 checks, needs Node and PyYAML)
+  - `test_seal_cue.js` (53 rows: the seal forms and the calls the cue record logs)
   - `test_final_oversight.js` (60 checks, needs Node)
   - `test_probatio_label.js` (22 rows, needs Node)
   - `test_stamp_on_submit.js` (22 checks, needs Node)
@@ -236,7 +237,7 @@ Staging ground for what has crossed in from outside but hasn't found its place y
     - The review runs once, when a PR is ready for review.
     - The review runs again only when the `ai-review` label is added.
   - `review-packet.yml` — API-free summary of every PR (files by area, Deck Master paths, template sections, placeholder words)
-  - `latin-cue-record.yml` — logs each Latin workflow call (docs/latin-workflow-glossary.md) with the PR's state, for the final review before merge
+  - `latin-cue-record.yml` — logs each `^^^` call with the PR's state, for the final review before merge
   - `dependency-review.yml`
   - `sovran-voice.yml` — the Shepherd Considers comment, a checklist of the PR's files (`docs/file-review.md`). Rules in `.github/review-skip.json`.
 
@@ -309,19 +310,23 @@ The reasoning is in `docs/issue-system.md` §4.
 
 **Seal and merge.** Navigo comments post under the owner's login, so the login by itself doesn't show the owner's consent.
 
-- `finalize-pr.yml` seals a PR when the owner comments the seal cue. The seal asks for a filed observation with `status: complete` (not for a bot's finalize).
+- `finalize-pr.yml` seals a PR. The rules are in `.github/scripts/seal-cue.js`.
+  - The owner seals with `^^^sigillum`.
+  - The manual backup is `finalize`, alone on its own line.
+  - The older `@claude finalize` still seals for now.
+  - The seal asks for a filed observation with `status: complete`. A bot's finalize is not asked.
 - `probatio-label.yml` reads the owner's `^^^probatio` (everyone) or `^^^probatio <name>` as the soft seal and sets `ready-for-oversight`. It seals nothing.
 - Caret cues read `^^^<trigger> [modifiers] [name]`. `^^^` means everyone.
   - Triggers: probatio, renovata, sigillum, recensio, observatio.
   - A plain name last assigns the work. No @ names.
   - `ultima` marks the final pass: only needed changes, no new development (`^^^observatio ultima claude`).
-  - `sigillum` is read, but the seal stays manual for now.
-- `finalize` is the manual backup. The method is in `.claude/manual-finalize.md`, and the vocabulary is in `docs/latin-workflow-v2.md`.
+  - `^^^sigillum` seals (owner only), with the same gates as the manual backup.
+- `finalize`, alone on its own line from the owner, is the manual backup. No @ is needed. The method is in `.claude/manual-finalize.md`, and the vocabulary is in `docs/latin-workflow-v2.md`.
 - The seal gate skips comments that carry the Claude Code footer.
 - The seal gate also skips cues inside quotes or code.
 - In PR comments, a navigo describes the seal cue in words, unless the owner asks it to post the cue.
 - A navigo merges when the owner asks in the conversation, or in another way the owner has confirmed there.
-- `latin-cue-record.yml` logs each Latin call with the PR's state for the final review.
+- `latin-cue-record.yml` logs each `^^^` call with the PR's state for the final review. A Latin word anywhere else in a comment is not logged (`.github/scripts/cue-record-calls.js`).
 
 **Turn log:** Append only. One entry per meaningful session. `resonance` is one honest word.
 

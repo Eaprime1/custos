@@ -56,8 +56,10 @@ THE ROAD
   inspectio is clear (inspected box)  >  ultima probatio (owner)  >  coniunctio (merge)
 
 OWNER ONLY
-  ultima probatio    final seal (typed as @claude ultima probatio, or @claude finalize)
-  sigillum           the seal word. Read by the parser; the seal itself stays manual for now.
+  ultima probatio    the old final seal (typed as @claude ultima probatio, or @claude finalize;
+                     still read for now)
+  sigillum           the seal word: ^^^sigillum seals (since #560). The manual backup is
+                     finalize, alone on its own line. No @ is needed.
   coniunctio         merge, on the Shepherd's word
 
 MANUAL BACKUP

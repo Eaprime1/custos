@@ -25,8 +25,8 @@ d = yaml.safe_load(open('.github/workflows/finalize-pr.yml'))
 step = [s for j in d['jobs'].values() for s in j['steps'] if s.get('id') == 'gate'][0]
 open(sys.argv[1], 'w').write(step['run'])
 PY
-gate() {
-  COMMENT_BODY="$1" GITHUB_OUTPUT="$tmp/out" bash "$tmp/gate.sh" >/dev/null 2>&1
+gate() { # body [association, default OWNER]
+  COMMENT_BODY="$1" COMMENT_ASSOC="${2:-OWNER}" COMMENT_USER_TYPE=User GITHUB_OUTPUT="$tmp/out" bash "$tmp/gate.sh" >/dev/null 2>&1
   if grep -q 'triggered=true' "$tmp/out" 2>/dev/null; then echo seal; else echo skip; fi
   rm -f "$tmp/out"
 }
@@ -38,6 +38,12 @@ check "finalize: plain words do not skip"     seal "$(gate "@claude finalize, $P
 check "finalize: quoted cue skips"            skip "$(gate '> @claude finalize')"
 check "finalize: ultima probatio seals"       seal "$(gate '@claude ultima probatio')"
 check "finalize: ultima probatio + 'with'"    skip "$(gate "@claude ultima probatio $WITH")"
+check "finalize: ^^^sigillum seals (owner)"    seal "$(gate '^^^sigillum' OWNER)"
+check "finalize: ^^^sigillum + 'by' skips"     skip "$(gate "^^^sigillum $BY" OWNER)"
+check "finalize: ^^^sigillum, member skips"    skip "$(gate '^^^sigillum' MEMBER)"
+check "finalize: plain finalize seals (owner)" seal "$(gate 'finalize' OWNER)"
+check "finalize: plain finalize + 'with'"      skip "$(gate "finalize
+$WITH" OWNER)"
 
 # 2. latin-cue-record.yml: run the real footer expression.
 expr=$(python3 - <<'PY'
