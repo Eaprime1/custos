@@ -2,13 +2,16 @@ LATIN WORKFLOW QUICK REFERENCE
 custos, docs/latin-workflow-v2.md
 ------------------------------------------------------------
 
-HOW TO CALL
-  ^name cue words          one contributor
-  ^name set-4f2a1c cue     one conversation of that contributor
-  ^omnes cue words         every contributor, each from its own seat
-  ^cuncti cue words        the project as a whole. Read it first.
+HOW TO CALL  (owner's rulings 2026-12-12 and 2026-12-13, PR #557)
+  ^^^trigger [modifiers] [name]   three carets, no space before the word
+  ^^^probatio                     ^^^ is omnes: everyone
+  ^^^probatio claude              a plain name last assigns the work (no @)
+  ^^^observatio prima claude      modifiers sit between the word and the name
+  Triggers for now: probatio renovata sigillum recensio observatio
+  Names: claude gemini chatgpt perplexity
   Start of a line. Not in quotes or code. Owner only.
-  Names: claude chatgpt gemini perplexity unexusi custos omnes cuncti
+  One, two or four carets are not a cue. ^^^prima alone is not a cue.
+  The other words below are for the conversation until they are triggers.
 
 ACTIONS (the work)
   recensio      review. Scan, find, fix.
@@ -27,7 +30,7 @@ ACTIONS (the work)
 
 MODIFIERS (the scope or tempo)
   prima         first. Orient, change nothing.
-  ultima        final. No new scope.
+  ultima        final. No new scope. In a ^^^ call: the final pass, only needed changes.
   suprema       highest. Presentation. Use sparingly.
   extrema       deepest. Root cause, evidence.
   renovata      refresh. May stand alone.
@@ -36,18 +39,16 @@ MODIFIERS (the scope or tempo)
   supplenda     with emenda: a step the road needs is missing. Supply it. Not a defect.
 
 COMMON CALLS
-  ^omnes renovata               everyone refreshes their PR
-  ^cuncti prima recensio        orient from the whole project first
-  ^perplexity renovata          only Perplexity refreshes
-  ^omnes recensio               everyone reviews
-  ^gemini ultima recensio       Gemini does the final review
-  ^chatgpt probatio             ChatGPT states readiness
-  ^claude emenda                Claude amends the flags
-  ^claude expeditus emenda      quick amendment of small flags
-  ^claude extrema emenda        root cause for a stubborn flag
-  ^claude ultima emenda         last round of amendments
-  ^chatgpt confirmanda emenda   confirm the claim named, or mark it unconfirmed
-  ^chatgpt supplenda emenda     supply the missing step, or say who it waits on
+  ^^^renovata                   everyone refreshes their PR
+  ^^^renovata perplexity        only Perplexity refreshes
+  ^^^recensio                   everyone reviews
+  ^^^recensio prima             everyone orients first
+  ^^^recensio ultima gemini     Gemini does the final review
+  ^^^probatio                   ready for oversight; sets the label
+  ^^^probatio claude            Claude verifies, fixes what is open, writes the documents
+  ^^^observatio prima claude    Claude opens the observation document
+  ^^^observatio ultima claude   final pass: only the changes needed, no new development
+  emenda, refice and the rest are not triggers yet: ask in plain words.
 
 THE ROAD
   recensio  >  ultima recensio  >  probatio (label)  >  inspectio (observer review)
@@ -55,7 +56,8 @@ THE ROAD
   inspectio is clear (inspected box)  >  ultima probatio (owner)  >  coniunctio (merge)
 
 OWNER ONLY
-  ultima probatio    final seal
+  ultima probatio    final seal (typed as @claude ultima probatio, or @claude finalize)
+  sigillum           the seal word. Read by the parser; the seal itself stays manual for now.
   coniunctio         merge, on the Shepherd's word
 
 MANUAL BACKUP
@@ -74,9 +76,9 @@ NAVIGO CHECK-IN (Jira NEXUS-6, v2.2)
   note          placet is the same kind of nod on a GitHub mission issue. Overlap, undecided.
   open          a word for "subscribe" (sequere / vigila / adsta). Judicium. Not in the parser.
 
-CUSTOS VERBS
-  ^custos check          ^custos concordance
-  ^custos sync-labels
+CUSTOS VERBS  (each workflow reads the @claude form)
+  @claude check          readiness report
+  @claude concordance    @claude sync-labels
 
 NOT YET READ BY ANY WORKFLOW
   inspectio  observatio  coniunctio  (words for the conversation; see T17)
