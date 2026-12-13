@@ -38,13 +38,12 @@ const trimWord = (w) => w.replace(/^[^@a-z0-9_]+|[^a-z0-9_]+$/g, '');
 const wordsOf = (text) => text.toLowerCase().split(/\s+/).map(trimWord).filter(Boolean);
 const hasPair = (words, a, b) => words.some((w, i) => w === a && words[i + 1] === b);
 
+const legacyAllowed = (o) => LEGACY_ALLOWED.includes(o.association) || o.login === 'github-actions[bot]';
+const legacyWords = (words) => hasPair(words, '@claude', 'finalize')
+  || (words.includes('@claude') && hasPair(words, 'ultima', 'probatio'));
+
 function legacyForm(text, o) {
-  const allowed = LEGACY_ALLOWED.includes(o.association) || o.login === 'github-actions[bot]';
-  if (!allowed) return null;
-  const words = wordsOf(text);
-  const seals = hasPair(words, '@claude', 'finalize')
-    || (words.includes('@claude') && hasPair(words, 'ultima', 'probatio'));
-  return seals ? 'legacy' : null;
+  return legacyAllowed(o) && legacyWords(wordsOf(text)) ? 'legacy' : null;
 }
 
 // The owner's forms: ^^^sigillum, or finalize alone on a line.
