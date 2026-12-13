@@ -58,7 +58,9 @@ async function ciBlocker(checks) {
     actor: 'eaprime1',
     payload: { comment: { created_at: '2026-10-16T10:00:00Z', id: 1 } },
   };
-  await run({ github, context, core: { info: () => {} } }).catch(() => {});
+  const notes = [];
+  const core = { info: (msg) => notes.push(msg) };
+  await run({ github, context, core }).catch((e) => notes.push(e.message));
   const blocked = comments.find((b) => b.includes('not yet sealed')) || '';
   return blocked.split('\n').filter((l) => /(Failing|Pending) CI/.test(l)).join(' ');
 }
