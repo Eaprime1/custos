@@ -33,6 +33,8 @@ const ACTIONS = [
   'refice', 'semina', 'sustine',
 ];
 // confirmanda and supplenda qualify emenda: the thing to amend is a claim to confirm, or a step the road lacks.
+// In the caret form, ultima marks the final pass (owner's ruling 2026-12-13): only the changes the
+// work needs, no new development. ^^^observatio ultima claude = Claude's final observation.
 const MODIFIERS = ['prima', 'ultima', 'suprema', 'extrema', 'renovata', 'expeditus', 'confirmanda', 'supplenda'];
 const VERBS = ['disponi', 'petitio', 'placet', 'finalize', 'check', 'concordance', 'sync-labels'];
 // 3 to 12 characters after the dash, the same bound tools/session_id.sh check_own enforces
