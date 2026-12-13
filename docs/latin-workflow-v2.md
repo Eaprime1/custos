@@ -67,7 +67,7 @@ repeat every deep scan.
 
 ### `omnes` and `cuncti` — everyone, and the whole
 
-*Superseded by v2.4:* the call is now `^^^<trigger> [modifiers] [name]`, and `^^^` itself means *omnes*. The single-caret forms in this section are kept as the record.
+*Superseded by v2.4:* the call is now `^^^<trigger> [modifiers] [name]`, and `^^^` itself means *omnes*. The single-caret forms in this section are kept as the record. *Omnes* and *cuncti* (with *unexusi* and *custos*) stay as dated markers of the old form, not live names (Shepherd, 202612122035 PT).
 
 The caret needs a name. Two words reach more than one contributor.
 
@@ -136,7 +136,7 @@ Docs: docs/latin-workflow-v2.md in custos.
 
 | Piece | State |
 |---|---|
-| `cue-parser.js` reads `emenda`, `^omnes`, `^cuncti` and a bare `renovata`. | Built, 12 new test rows. |
+| `cue-parser.js` reads `emenda`, `^omnes`, `^cuncti` and a bare `renovata`. | Built, 12 new test rows. *Historical: since v2.4 (#557) the parser no longer reads `^omnes` or `^cuncti`.* |
 | `probatio-label.yml` and `probatio-label.js`: the soft seal sets and withdraws `ready-for-oversight`. | Built, with `tools/test_probatio_label.js` (15 rows). |
 | `latin-cue-record.yml` logs `emenda` and a bare `renovata`. | Built. |
 | `ready-for-oversight` in `.github/sovran-labels.yml`. | Built. The workflow also creates it if missing. |
@@ -343,7 +343,7 @@ The oversight observer is a conversation of its own that takes a PR from the She
 |---|---|
 | The label that requests the review (the Shepherd's wording: *request oversight observation*) | The old name `ready-for-oversight` is hard-coded in `probatio-label.js`, `sovran-labels.yml`, `CLAUDE.md` and several docs. A rename is a Deck Master workflow PR with its tests. |
 | An `inspected` box in the PR template | Exists in the body of #520 only. The Shepherd wants the observer or an action to tick it, never the owner, so a tick cannot stand in for the review. A workflow would tick it only on a complete observer record, untick it on a new push, and be read by the seal or merge gate. |
-| A parser or cue record that reads `inspectio`, `observatio` or `coniunctio` | Not built. The parser rejects unknown words, so they are words for the conversation. |
+| A parser or cue record that reads `inspectio`, `observatio` or `coniunctio` | Not built. The parser rejects unknown words, so they are words for the conversation. *Historical: since v2.4 (#557) the parser reads `observatio` as a `^^^` trigger; `inspectio` and `coniunctio` are still not read.* |
 
 ## v2.4 — The `^^^` call form
 

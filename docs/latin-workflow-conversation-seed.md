@@ -62,9 +62,11 @@ OBSERVATIO — the record. Write or update the observation the review leaves.
 CONIUNCTIO — merge when ready, the owner's call. Check the gates first. If any
   concern remains, give a JUDICIUM and wait. Merge only when none remains.
 
-A call may be addressed. "^^^<call>" is for every contributor, each from its own
-seat. "^^^<call> <your name>", with your name last, is for you alone; answer
-"not mine" in one line if it names someone else.
+A call may be addressed. "^^^<trigger>" is for every contributor, each from its
+own seat. "^^^<trigger> <your name>", with your name last, is for you alone;
+answer "not mine" in one line if it names someone else. Only five words start a
+^^^ call: probatio, renovata, sigillum, recensio, observatio. The other calls
+above are spoken in plain words, without carets.
 
 If a call is unclear, or I use a word that isn't one of these, say how you're
 reading it before acting.

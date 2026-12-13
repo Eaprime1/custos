@@ -39,7 +39,7 @@ A call is an **action**, optionally with a **modifier**. A call requests a stage
 
 *Refice*, *semina* and *sustine* were accepted by the Shepherd on 2026-10-19 (comment in `cue-parser.js`; meanings in `docs/latin-workflow-v2.md`). The custos parser and cue record read them as actions. None of them changes a label or stops a seal yet.
 
-*Observatio* was accepted by the Shepherd on 2026-11-12 (comment on PR #521: "observatio is accepted"). No workflow, parser or recorder list reads it yet.
+*Observatio* was accepted by the Shepherd on 2026-11-12 (comment on PR #521: "observatio is accepted"). No workflow, parser or recorder list reads it yet. *(Since #557, 2026-12-13: the parser reads `observatio` as a `^^^` trigger; no workflow or recorder acts on it yet.)*
 
 *Inspectio* was accepted by the Shepherd on 2026-11-12 (in the conversation: "inspectio is the word"), after the call was asked for on PR #520: "we need a latin lexeme to call for this review added." `traditio`, the hand-over, was offered as the alternative and not chosen. It is not the same as `recensio` (the review everyone does) or `observatio` (the document). No workflow, parser or recorder list reads it yet.
 
