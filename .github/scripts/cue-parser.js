@@ -163,14 +163,24 @@ function matchLine(line) {
   return at ? { sigil: '@', head: at[1].toLowerCase(), rest: at[2] } : null;
 }
 
+// The last word, when it is a seat name, assigns the work; the rest are modifiers.
+function splitName(words, seats) {
+  const last = words[words.length - 1];
+  return seats.includes(last) ? { named: last, mods: words.slice(0, -1) } : { named: null, mods: words };
+}
+
+// Why the modifier words do not read, or null when they do.
+function modsError(mods, trigger, seats) {
+  if (mods.some((w) => seats.includes(w))) return 'name must come last';
+  const bad = mods.filter((w) => !MODIFIERS.includes(w) || w === trigger);
+  return bad.length ? `unrecognized words: ${bad.join(', ')}` : null;
+}
+
 // The words after a trigger: modifiers, then at most one seat name, last.
 function readCaretWords(trigger, rest, seats) {
-  const words = tokenize(rest).map((t) => t.toLowerCase());
-  const named = words.length && seats.includes(words[words.length - 1]) ? words[words.length - 1] : null;
-  const mods = named ? words.slice(0, -1) : words;
-  if (mods.some((w) => seats.includes(w))) return { error: 'name must come last' };
-  const bad = mods.filter((w) => !MODIFIERS.includes(w) || w === trigger);
-  if (bad.length) return { error: `unrecognized words: ${bad.join(', ')}` };
+  const { named, mods } = splitName(tokenize(rest).map((t) => t.toLowerCase()), seats);
+  const error = modsError(mods, trigger, seats);
+  if (error) return { error };
   return {
     navigo: named || OMNES, action: cap(trigger), modifiers: mods.map(cap),
     canonical: [trigger, ...mods].map(cap).join(' '),
