@@ -142,7 +142,7 @@ Docs: docs/latin-workflow-v2.md in custos.
 | `ready-for-oversight` in `.github/sovran-labels.yml`. | Built. The workflow also creates it if missing. |
 | `.claude/manual-finalize.md`: the backup method. | Built. |
 | This document, the glossary, the seed block and `latin-lexemes.txt`. | Updated. |
-| `finalize-pr.yml` | Unchanged. It still reads `@claude finalize` and `ultima probatio`. |
+| `finalize-pr.yml` | Unchanged. It still reads `@claude finalize` and `ultima probatio`. *Since #560 it also reads `^^^sigillum` and a plain `finalize` on its own line, owner only.* |
 
 ## Decided by the Shepherd (202610160811)
 
@@ -357,7 +357,7 @@ The oversight observer is a conversation of its own that takes a PR from the She
 | Modifiers | the existing list, after the trigger (`^^^recensio ultima`) |
 | Name | optional, last, one of `claude`, `gemini`, `chatgpt`, `perplexity`; no `@`, so no GitHub account is notified |
 | `ultima` | in a `^^^` call: the final pass, only the changes the work needs, no new development |
-| `sigillum` | the seal word; read by the parser, but the seal stays manual (`@claude finalize`) for now |
+| `sigillum` | the seal word: `^^^sigillum` seals (owner only, since #560). The manual backup is `finalize` alone on its own line. The older `@claude finalize` is still read for now. |
 | Not cues | one, two or four carets; a space after the carets; `^^^prima` alone; the old name-first `^^^claude probatio` |
 
 Other actions (`emenda`, `refice`, `semina`, `sustine`, `cursus` and the rest) and the names `cuncti`, `unexusi` and `custos` are not `^^^` calls yet; they remain words for the conversation. Conversation ids (`set-4f2a1c`) are read only in the older `@claude` form.

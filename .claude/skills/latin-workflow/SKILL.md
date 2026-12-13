@@ -135,24 +135,25 @@ Three separate matchers read comments, and they do not share one rule:
 | Matcher | Reads | Position |
 |---|---|---|
 | Caret parser, `.github/scripts/cue-parser.js` (used by `probatio-label.yml`) | `^^^<trigger> [modifiers] [name]` from the owner, outside quotes and code, in a comment without the Claude Code footer | Start of a line only |
-| Cue record, `latin-cue-record.yml` (its own matcher) | Any whole-word action or modifier from the owner, outside code and quotes, in a comment without the footer | Anywhere in the prose |
-| Seal gate, `finalize-pr.yml` | `@claude finalize`, or `@claude` together with `ultima probatio`, outside code and quotes, in a comment without the footer | Anywhere in the prose |
+| Cue record, `latin-cue-record.yml` (the caret parser, through `cue-record-calls.js`, since #560) | `^^^<trigger> [modifiers] [name]` from the owner, a member or a collaborator, outside quotes and code, in a comment without the footer | Start of a line only |
+| Seal gate, `finalize-pr.yml` (`seal-cue.js`, since #560) | `^^^sigillum` (owner); `finalize` alone on its own line (owner); the older `@claude finalize`, or `@claude` with `ultima probatio`, still read for now | `^^^sigillum` and `finalize`: their own line. The older form: anywhere in the prose |
 
-So the line-start rule does not protect against an accidental seal. The seal gate ignores the footer, code and quotes, but it does not care where in the comment the words sit. Describe the seal cue in words, and keep `@claude` away from those words.
+The older seal form is still read anywhere in the prose, so the line-start rule does not fully protect against an accidental seal. The seal gate ignores the footer, code and quotes. Describe the seal cue in words, and keep `@claude` away from those words.
 
 ## What is live and what is only words
 
 | Cue | Read by | Effect |
 |---|---|---|
-| `@claude finalize`, `@claude ultima probatio` | `finalize-pr.yml` | Seals the PR if the template, threads, CI and the filed observation pass. Owner only. `ultima probatio` is the final seal; `finalize` is the manual backup (`.claude/manual-finalize.md`). |
+| `^^^sigillum`, or `finalize` alone on its own line | `finalize-pr.yml` | Seals the PR if the template, threads, CI and the filed observation pass. Owner only. `^^^sigillum` is the seal; `finalize` is the manual backup (`.claude/manual-finalize.md`). Since #560. |
+| `@claude finalize`, `@claude ultima probatio` | `finalize-pr.yml` | The older seal form, still read for now with the same gates. |
 | `^^^probatio` or `^^^probatio <name>` (custos; hodie still reads its own older form) | `probatio-label.yml` | Sets `ready-for-oversight`. A person's push takes it off. Seals nothing. |
-| a call the recorder knows, or opening a PR ready | `latin-cue-record.yml` | Logs one row in a living comment: checks, threads, merge state, observation. Calls no model. Custos reads ten actions (recensio, probatio, lustratio, judicium, novissimum, cursus, emenda, refice, semina, sustine) and eight modifiers (prima, ultima, suprema, extrema, renovata, expeditus, confirmanda, supplenda). Hodie's `cue-parser.js` reads the first seven actions. |
+| a `^^^` call, or opening a PR ready | `latin-cue-record.yml` | Logs one row in a living comment: checks, threads, merge state, observation. Calls no model. Since #560 custos logs only real `^^^` calls (before that, any of ten actions and eight modifiers anywhere in a comment). Hodie's `cue-parser.js` reads the first seven actions. |
 | `@claude placet` | placet workflow | Flips a mission to in-progress. Owner only. |
 | every other call | nothing | Words for the conversation. `refice`, `semina` and `sustine` are logged and do nothing more. `coniunctio`, `inspectio` and `observatio` are not read by any workflow. So is every proposed lexeme. |
 
 Neither a seal label nor a passing assessment merges. The owner asks for merge separately; `coniunctio` is the call for that.
 
-**Owner direction (not implemented):** `@claude` should return to its primary mission, calling Claude, and the seal should leave the `@claude finalize` wording for the Latin grammar. That touches `finalize-pr.yml` (and its file name, if a rename is practical), its tests, the docs that name it, and hodie's copy, so it needs its own PR and review. Until it lands, the cues in the table above remain live.
+**Owner direction (not implemented):** `@claude` should return to its primary mission, calling Claude, and the seal should leave the `@claude finalize` wording for the Latin grammar. That touches `finalize-pr.yml` (and its file name, if a rename is practical), its tests, the docs that name it, and hodie's copy, so it needs its own PR and review. Until it lands, the cues in the table above remain live. *Partly done in #560 (owner, 202612130512 UTC): `^^^sigillum` and a plain `finalize` seal; the `@claude` form is still read until the owner says to remove it; hodie's copy is unchanged.*
 
 ## The road of a PR
 
@@ -212,7 +213,7 @@ Other systems keep their own copies of this vocabulary, and more will be added. 
    - any other system that keeps its own list: add its path here so the next change finds it
 5. **Only if a workflow must read it** (a separate PR, because workflow paths need Deck Master review):
    - custos `.github/scripts/cue-parser.js` (`ACTIONS`, `MODIFIERS`, `VERBS`), with `tools/test_cue_parser.sh` (hodie keeps its tests under `scripts/`)
-   - custos `.github/workflows/latin-cue-record.yml`: the `contains(...)` prefilter lines and the `ACTIONS` / `MODS` arrays
+   - custos `.github/workflows/latin-cue-record.yml` and `.github/scripts/cue-record-calls.js` (since #560 the record reads the caret parser, so a new trigger in `cue-parser.js` is enough)
    - `.github/scripts/probatio-label.js` and `tools/test_probatio_label.js`, if the word touches the soft seal
    - hodie `.github/scripts/cue-parser.js` and its tests, as a separate swap
 6. **Update this skill:** the Actions or Modifiers table, the codes table, the live-versus-words table, the frontmatter description if it adds a trigger, and the `Prima-clock` line.
