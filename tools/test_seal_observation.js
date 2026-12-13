@@ -13,7 +13,7 @@ const PR = {
 const NO_THREADS = { repository: { pullRequest: { reviewThreads: { nodes: [], pageInfo: { hasNextPage: false } } } } };
 
 // The fakes return plain values: the script awaits them, and await accepts any value.
-function fake(files, text) {
+function fake(files, text, checks) {
   const comments = [];
   const content = Buffer.from(text || '').toString('base64');
   const github = {
@@ -26,7 +26,8 @@ function fake(files, text) {
     graphql: () => NO_THREADS,
     paginate: (f) => {
       if (f === 'files') return files.map((filename) => ({ filename }));
-      return f === 'checks' ? [{ name: 'ok', status: 'completed', conclusion: 'success' }] : [];
+      if (f === 'checks') return checks || [{ name: 'ok', status: 'completed', conclusion: 'success' }];
+      return [];
     },
   };
   return { github, comments };
@@ -46,6 +47,31 @@ async function blockedByObservation(files, text, actor) {
   const blocked = comments.find((b) => b.includes('not yet sealed'));
   return Boolean(blocked) && /observation/i.test(blocked);
 }
+
+// The CI part of the seal gate: final-oversight runs after the seal, so it never blocks
+// one (custos #558). Every other failing or pending check still does.
+async function ciBlocker(checks) {
+  const { github, comments } = fake([OBS], 'status: complete\n', checks);
+  const context = {
+    repo: { owner: 'o', repo: 'r' },
+    issue: { number: 5 },
+    actor: 'eaprime1',
+    payload: { comment: { created_at: '2026-10-16T10:00:00Z', id: 1 } },
+  };
+  await run({ github, context, core: { info: () => {} } }).catch(() => {});
+  const blocked = comments.find((b) => b.includes('not yet sealed')) || '';
+  return blocked.split('\n').filter((l) => /(Failing|Pending) CI/.test(l)).join(' ');
+}
+
+const check = (name, conclusion, status = 'completed') => ({ name, status, conclusion });
+const ciRows = [
+  ['failing final-oversight alone does not block', [check('final-oversight', 'failure')], ''],
+  ['pending final-oversight alone does not block', [check('final-oversight', null, 'in_progress')], ''],
+  ['another failing check still blocks, final-oversight not named',
+    [check('final-oversight', 'failure'), check('tests', 'failure')], 'Failing CI: `tests`'],
+  ['a name that only contains the words still blocks',
+    [check('final-oversight-extra', 'failure')], 'Failing CI: `final-oversight-extra`'],
+];
 
 const rows = [
   ['no observation filed, owner', ['a.md'], '', 'eaprime1', true],
@@ -68,6 +94,15 @@ const rows = [
       process.stdout.write(`FAIL ${name}: blocked ${got}, want ${want}\n`);
     }
   }
-  process.stdout.write(`${rows.length - failed} of ${rows.length} passed\n`);
+  for (const [name, checks, want] of ciRows) {
+    const got = await ciBlocker(checks);
+    const ok = want ? got.includes(want) && !got.includes('`final-oversight`') : got === '';
+    if (!ok) {
+      failed += 1;
+      process.stdout.write(`FAIL ${name}: got "${got}", want "${want}"\n`);
+    }
+  }
+  const total = rows.length + ciRows.length;
+  process.stdout.write(`${total - failed} of ${total} passed\n`);
   process.exit(failed ? 1 : 0);
 })();
