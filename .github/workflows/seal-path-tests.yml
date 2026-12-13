@@ -40,6 +40,9 @@ on:
       - '.github/scripts/stamp-on-submit.js'
       - '.github/workflows/stamp-on-submit.yml'
       - 'tools/test_stamp_on_submit.js'
+      - '.github/scripts/seal-cue.js'
+      - '.github/scripts/cue-record-calls.js'
+      - 'tools/test_seal_cue.js'
 
 permissions:
   contents: read
@@ -59,6 +62,9 @@ jobs:
 
       - name: Footer guards
         run: bash tools/test_footer_guards.sh
+
+      - name: Seal cue and cue record
+        run: node tools/test_seal_cue.js
 
       - name: Soft seal label
         run: node tools/test_probatio_label.js

@@ -1,6 +1,8 @@
 # Custos — Finalize PR
 #
-# Comment `@claude finalize` (or `ultima Probatio` with `@claude`) on any PR to seal it.
+# The owner seals a PR with `^^^sigillum`, or with `finalize` alone on its own line as
+# the manual backup. The older `@claude finalize` (or `ultima Probatio` with `@claude`)
+# is still read for now. Which comment seals is decided in .github/scripts/seal-cue.js.
 # Gates: template sections filled · threads resolved · CI green
 # On pass: seals the witness list (witness-pr.yml) · posts rubric + valuation ·
 #          applies `finalized` label · commits PR Journey doc
@@ -35,8 +37,9 @@ jobs:
     # 2026-08-22, PR #309's first finalize attempt.
     if: >
       github.event.issue.pull_request != null &&
-      contains(github.event.comment.body, '@claude') &&
-      (contains(github.event.comment.body, 'finalize') || contains(github.event.comment.body, 'probatio')) &&
+      (contains(github.event.comment.body, 'sigillum') ||
+       contains(github.event.comment.body, 'finalize') ||
+       (contains(github.event.comment.body, '@claude') && contains(github.event.comment.body, 'probatio'))) &&
       !contains(fromJSON('["Copilot","copilot[bot]","github-actions[bot]","dependabot[bot]"]'), github.actor) &&
       (
         contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) ||
@@ -45,34 +48,42 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # The seal rules live in .github/scripts/seal-cue.js, read from the default
+      # branch (never from the PR). Only the scripts folder is checked out.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
       - name: Gate — check trigger phrase
         id: gate
         env:
           COMMENT_BODY: ${{ github.event.comment.body }}
-        # The job-level if above only pre-filters. Here the comment must say
-        # "@claude finalize" as a phrase (any whitespace between, including a
-        # line break), or mention @claude and say "ultima Probatio": the final
-        # sign-off in the Latin workflow glossary. A comment that merely
-        # mentions both words elsewhere doesn't seal the PR — as "@claude
-        # ultima Recensio … to finalize" did on #339 (202609260235).
+          COMMENT_ASSOC: ${{ github.event.comment.author_association }}
+          COMMENT_USER_TYPE: ${{ github.event.comment.user.type }}
+          COMMENT_LOGIN: ${{ github.event.comment.user.login }}
+        # The job-level if above only pre-filters. seal-cue.js decides:
+        #   - `^^^sigillum` (as the cue parser reads it) seals, owner only.
+        #   - `finalize` alone on its own line seals, owner only: the manual backup.
+        #   - The older form still seals for now: "@claude finalize" as a phrase, or
+        #     @claude with "ultima Probatio" (owner, member or collaborator). A
+        #     comment that merely mentions both words elsewhere doesn't seal the PR,
+        #     as "@claude ultima Recensio … to finalize" did on #339 (202609260235).
         #
         # Two more guards (after #356 was sealed by a navigo's own reply,
         # 202609270304):
         #   - A comment with the Claude Code footer is a navigo writing under
         #     the owner's login, not the owner. It never seals.
         #   - A cue inside `code`, a ``` block or a > quote is being quoted,
-        #     not given, so those parts are removed before matching.
+        #     not given, so it never seals.
         run: |
           if printf '%s' "$COMMENT_BODY" | grep -qiE 'Generated (by|with) \[Claude Code\]'; then
             echo "Comment carries the Claude Code footer; not a seal cue."
             exit 0
           fi
-          body=$(printf '%s' "$COMMENT_BODY" \
-            | perl -0777 -pe 's/```.*?```//gs; s/`[^`\n]*`//g; s/^[ \t]*>.*$//mg' \
-            | tr '\n' ' ')
-          if printf '%s' "$body" | grep -qiE '@claude[[:space:]]+finalize([^[:alnum:]_]|$)' ||
-             { printf '%s' "$body" | grep -qiF '@claude' &&
-               printf '%s' "$body" | grep -qiE '(^|[^[:alnum:]_])ultima[[:space:]]+probatio([^[:alnum:]_]|$)'; }; then
+          form=$(node .github/scripts/seal-cue.js)
+          if [ -n "$form" ]; then
+            echo "Seal cue: $form"
             echo "triggered=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -225,7 +236,7 @@ jobs:
                   '',
                   ...blockers.map(b => `- ⛔ ${b}`),
                   '',
-                  'When resolved, comment `@claude ultima probatio` (or `@claude finalize`) again.',
+                  'When resolved, give `^^^sigillum` again (or `finalize` alone on its own line).',
                   '',
                   '---',
                   `*${IDENTITY} · ${SYMBOL}*`,
