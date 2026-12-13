@@ -31,15 +31,20 @@ function isSigillum(body, o) {
 // The manual backup: "finalize" alone on a line, nothing else on that line.
 const PLAIN_FINALIZE_RE = /^ {0,3}finalize[ \t]*$/im;
 
-// The older form, unchanged from the shell gate it replaces: "@claude finalize" as a
-// phrase, or @claude together with "ultima probatio".
-const AT_FINALIZE_RE = /@claude[ \t\r\n]+finalize(?![A-Za-z0-9_])/i;
-const ULTIMA_PROBATIO_RE = /(?<![A-Za-z0-9_])ultima[ \t\r\n]+probatio(?![A-Za-z0-9_])/i;
-function isLegacy(text, o) {
+// The older form, as the shell gate it replaces read it: "@claude finalize" as a
+// phrase, or @claude together with "ultima probatio". Read word by word (no regex
+// over the comment), with punctuation trimmed from each word's ends.
+const trimWord = (w) => w.replace(/^[^@a-z0-9_]+|[^a-z0-9_]+$/g, '');
+const wordsOf = (text) => text.toLowerCase().split(/\s+/).map(trimWord).filter(Boolean);
+const hasPair = (words, a, b) => words.some((w, i) => w === a && words[i + 1] === b);
+
+function legacyForm(text, o) {
   const allowed = LEGACY_ALLOWED.includes(o.association) || o.login === 'github-actions[bot]';
-  if (!allowed) return false;
-  if (AT_FINALIZE_RE.test(text)) return true;
-  return text.toLowerCase().includes('@claude') && ULTIMA_PROBATIO_RE.test(text);
+  if (!allowed) return null;
+  const words = wordsOf(text);
+  const seals = hasPair(words, '@claude', 'finalize')
+    || (words.includes('@claude') && hasPair(words, 'ultima', 'probatio'));
+  return seals ? 'legacy' : null;
 }
 
 // The owner's forms: ^^^sigillum, or finalize alone on a line.
@@ -49,13 +54,15 @@ function ownerForm(raw, text, o) {
   return PLAIN_FINALIZE_RE.test(text) ? 'finalize' : null;
 }
 
+// A comment that never seals: empty, or carrying the Claude Code footer.
+const neverSeals = (raw) => !raw.trim() || hasFooter(raw);
+
 // The form that seals, or null.
-function sealForm(body, opts) {
-  const o = opts || {};
-  const raw = String(body || '');
-  if (!raw.trim() || hasFooter(raw)) return null;
+function sealForm(body, opts = {}) {
+  const raw = String(body ?? '');
+  if (neverSeals(raw)) return null;
   const text = strip(raw);
-  return ownerForm(raw, text, o) || (isLegacy(text, o) ? 'legacy' : null);
+  return ownerForm(raw, text, opts) || legacyForm(text, opts);
 }
 
 module.exports = { sealForm };

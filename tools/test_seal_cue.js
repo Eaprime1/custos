@@ -52,6 +52,9 @@ const sealRows = [
   ['@claude finalize with the footer does not seal', `@claude finalize${FOOTER}`, OWNER, null],
   ['@claude ultima recensio to finalize does not seal', '@claude ultima Recensio, then we finalize', OWNER, null],
   ['empty comment does not seal', '', OWNER, null],
+  ['@claude finalize with punctuation seals', 'Thanks! @claude finalize.', OWNER, 'legacy'],
+  ['@claude finalize across a line break seals (member)', '@claude\nfinalize', MEMBER, 'legacy'],
+  ['finalizer is not finalize', '@claude finalizer', OWNER, null],
 ];
 
 const recordRows = [
