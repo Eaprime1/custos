@@ -155,7 +155,9 @@ jobs:
             });
             const allChecks = allChecksRaw.filter(c => {
               const n = c.name.toLowerCase();
-              return !n.includes('finalize') && !n.includes('readiness');
+              // final-oversight runs after the seal (the seal adds shepherds-arch), so
+              // waiting on it would block a re-seal forever once a commit follows a seal.
+              return !n.includes('finalize') && !n.includes('readiness') && n !== 'final-oversight';
             });
             const passingNames = new Set(
               allChecks
