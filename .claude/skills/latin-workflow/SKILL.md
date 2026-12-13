@@ -34,7 +34,7 @@ A call is an **action**, optionally with a **modifier**. A call requests a stage
 | `semina` | Sow. Write a handoff block so the work continues in a new conversation: clutch in (leave the main stream and explore), clutch out (rejoin it). |
 | `sustine` | Hold back. Meant to set `held` so the final seal waits for the Shepherd's release. Today the parser and the cue record read it and nothing more. |
 | `coniunctio` | Merge when ready, the owner's call (ruled 2026-11-12). Check the gates first: required checks, open threads, the seal covers this head, the file review, and the `inspected` box. If any concern remains, stop and state it as a `judicium` (options, recommendation, what each choice changes) and wait. Merge only when no concern remains, by the repo's merge method, then one confirming comment. |
-| `observatio` | The observation call. Write the observation document for this PR, the history of what happened: what was seen, what was fixed, what is carried forward, the scores. The call names who writes it (`^claude observatio`); with no name, the oversight observer writes it. File `turns/observations/<prima-clock>_pr<N>_observation.md`, `status: open` until the owner says it is complete. Does not seal or merge. |
+| `observatio` | The observation call. Write the observation document for this PR, the history of what happened: what was seen, what was fixed, what is carried forward, the scores. The call names who writes it (`^^^observatio claude`); with no name, the oversight observer writes it. File `turns/observations/<prima-clock>_pr<N>_observation.md`, `status: open` until the owner says it is complete. Does not seal or merge. |
 | `inspectio` | The oversight observer's review. Look into the PR on its current head as the oversight observer: checks, open threads, whether the seal covers this head, the observation, the file review, and a sample re-check of claims. Report to the Shepherd what holds and what does not, one line each. The `observatio` document records the result. Does not seal or merge. |
 
 *Refice*, *semina* and *sustine* were accepted by the Shepherd on 2026-10-19 (comment in `cue-parser.js`; meanings in `docs/latin-workflow-v2.md`). The custos parser and cue record read them as actions. None of them changes a label or stops a seal yet.
@@ -89,7 +89,7 @@ The first three letters of `expeditus` would be EXP, and `confirmanda` or `coniu
 | `^omnes-rec` | A recensio from every contributor able |
 | `^omnes-ren-rec` | Renovata recensio from everyone, for a significant change in the PR |
 
-Status: proposed. `cue-parser.js` reads `^name cue words` with spaces today, and no workflow reads the hyphen form, so for now it is vocabulary for the conversation. Not settled: the order of the `emenda` modifiers (`confirmanda`, `supplenda`) in hyphen form, and the owner's idea of `^^^` (a triple prime) as an attention flag.
+Status: superseded. The owner ruled the `^^^` form instead (2026-12-12/13, #557; see Addressing below), so the hyphen codes are kept only as the record.
 
 The older two-letter examples (`PR-REC`, `UL-PRO` and the rest) were inherited examples and were not installed as labels. They are superseded by the codes above.
 
@@ -103,7 +103,7 @@ Added on the Shepherd's word on PR #520 (2026-11-12): "I do not see a latin lexe
 
 How it fits with the Shepherd's marker:
 - **`shepherd observed`** (or `shepherd observation`, which the observation log in #467 already reads) is the *Shepherd's* part: his own attestation, with his local time typed as `hh:mm`. It records that he has observed. It does not write the history.
-- **`^name observatio`** is the call that asks for the document, and it names the writer. That answers who writes it when the marker alone cannot say.
+- **`^^^observatio <name>`** is the call that asks for the document, and it names the writer. That answers who writes it when the marker alone cannot say.
 - **Trigger, proposed and not built:** when the marker is seen and no document is filed, the cue record could say "observation requested, no document filed, waits on the navigo named in the call, default the oversight observer". It would not write the document. This needs a change to `latin-cue-record.yml` (and the log's marker list for `observed`). Not done; the owner rules on that separately.
 
 The Shepherd's own `shepherd observatio` note (as on #521, where he judged an observation document would be more clutter than content) is a decision about the document, not a call for one. The seal gate still asks for a filed observation, so a PR the Shepherd waives it for needs a short one marked `status: complete`, or a gate change in its own PR.
@@ -124,20 +124,17 @@ One line per flag, each one of:
 
 | Form | Reaches |
 |---|---|
-| `^name cue words` | One contributor |
-| `^name set-4f2a1c cue words` | One conversation of that contributor |
-| `^omnes cue words` | Every contributor, each from its own seat |
-| `^cuncti cue words` | The project as a whole. Read it first, then add your own view |
-| `^custos` / `^hodie` | That repo's workflows |
+| `^^^<trigger> [modifiers]` | Every contributor (`^^^` is omnes), each from its own seat |
+| `^^^<trigger> [modifiers] <name>` | One contributor; the name comes last, with no `@` |
 
-Names the custos parser reads: `claude`, `chatgpt`, `gemini`, `perplexity`, `unexusi`, `custos`, `omnes`, `cuncti`. Hodie's parser also reads `hodie`.
+Triggers the custos parser reads (owner's rulings 2026-12-12/13, #557): `probatio`, `renovata`, `sigillum`, `recensio`, `observatio`. Names: `claude`, `gemini`, `chatgpt`, `perplexity`. One, two or four carets are not a cue, and neither is `^^^prima` alone or the old name-first `^^^claude probatio`. `ultima` in a `^^^` call means the final pass: only the changes the work needs, no new development. Hodie's parser has not been updated.
 If a call is addressed to someone else, answer "not mine" in one line.
 
 Three separate matchers read comments, and they do not share one rule:
 
 | Matcher | Reads | Position |
 |---|---|---|
-| Caret parser, `.github/scripts/cue-parser.js` (used by `probatio-label.yml`) | `^name cue words` from the owner, outside quotes and code, in a comment without the Claude Code footer | Start of a line only |
+| Caret parser, `.github/scripts/cue-parser.js` (used by `probatio-label.yml`) | `^^^<trigger> [modifiers] [name]` from the owner, outside quotes and code, in a comment without the Claude Code footer | Start of a line only |
 | Cue record, `latin-cue-record.yml` (its own matcher) | Any whole-word action or modifier from the owner, outside code and quotes, in a comment without the footer | Anywhere in the prose |
 | Seal gate, `finalize-pr.yml` | `@claude finalize`, or `@claude` together with `ultima probatio`, outside code and quotes, in a comment without the footer | Anywhere in the prose |
 
@@ -148,7 +145,7 @@ So the line-start rule does not protect against an accidental seal. The seal gat
 | Cue | Read by | Effect |
 |---|---|---|
 | `@claude finalize`, `@claude ultima probatio` | `finalize-pr.yml` | Seals the PR if the template, threads, CI and the filed observation pass. Owner only. `ultima probatio` is the final seal; `finalize` is the manual backup (`.claude/manual-finalize.md`). |
-| `^name probatio` | `probatio-label.yml` (custos and hodie) | Sets `ready-for-oversight`. A person's push takes it off. Seals nothing. |
+| `^^^probatio` or `^^^probatio <name>` (custos; hodie still reads its own older form) | `probatio-label.yml` | Sets `ready-for-oversight`. A person's push takes it off. Seals nothing. |
 | a call the recorder knows, or opening a PR ready | `latin-cue-record.yml` | Logs one row in a living comment: checks, threads, merge state, observation. Calls no model. Custos reads ten actions (recensio, probatio, lustratio, judicium, novissimum, cursus, emenda, refice, semina, sustine) and eight modifiers (prima, ultima, suprema, extrema, renovata, expeditus, confirmanda, supplenda). Hodie's `cue-parser.js` reads the first seven actions. |
 | `@claude placet` | placet workflow | Flips a mission to in-progress. Owner only. |
 | every other call | nothing | Words for the conversation. `refice`, `semina` and `sustine` are logged and do nothing more. `coniunctio`, `inspectio` and `observatio` are not read by any workflow. So is every proposed lexeme. |

@@ -62,10 +62,9 @@ OBSERVATIO — the record. Write or update the observation the review leaves.
 CONIUNCTIO — merge when ready, the owner's call. Check the gates first. If any
   concern remains, give a JUDICIUM and wait. Merge only when none remains.
 
-A call may be addressed. "^omnes <call>" is for every contributor, each from its
-own seat. "^cuncti <call>" is for the project as a whole: read the whole first,
-then add your own view. "^<your name> <call>" is for you alone; answer "not mine"
-in one line if it names someone else.
+A call may be addressed. "^^^<call>" is for every contributor, each from its own
+seat. "^^^<call> <your name>", with your name last, is for you alone; answer
+"not mine" in one line if it names someone else.
 
 If a call is unclear, or I use a word that isn't one of these, say how you're
 reading it before acting.

@@ -42,7 +42,7 @@ These are not stage actions or modifiers — they are the two-step check-in prot
 | Action | Inspiration / sense | Custos stage |
 |---|---|---|
 | **Recensio** | Review or census, looking for discrepancies | Verify, fix findings and work toward readiness; deep scan when warranted, not automatically on every small PR. |
-| **Probatio** | Examination or testing of proof | The soft seal. The owner's `^name probatio` sets the `ready-for-oversight` label and the contributor states readiness. It does not finalize or merge. |
+| **Probatio** | Examination or testing of proof | The soft seal. The owner's `^^^probatio` (everyone) or `^^^probatio <name>` sets the `ready-for-oversight` label and the contributor states readiness. It does not finalize or merge. |
 | **Lustratio** | Review and presentation | Optional coherence, polish, reading path and provenance pass without quietly changing scope. |
 | **Judicium** | Judgment | Explicit owner decision: choices, evidence, risks and authority. A waiver is not assumed from this word alone. |
 | **Novissimum** | The rear guard | Close loose ends or carry them forward with a named owner and destination. |
@@ -71,7 +71,7 @@ If an optional review is intentionally omitted during an expeditus course, recor
 
 ## Where custos uses these
 
-- **`probatio-label.yml`:** the owner's `^name probatio` (not `ultima probatio`) sets the `ready-for-oversight` label. A person's push takes it off. See [v2](latin-workflow-v2.md).
+- **`probatio-label.yml`:** the owner's `^^^probatio` or `^^^probatio <name>` (not `ultima`) sets the `ready-for-oversight` label. A person's push takes it off. See [v2](latin-workflow-v2.md).
 - **Manual backup:** `finalize` and a handwritten ticket are described in [`.claude/manual-finalize.md`](../.claude/manual-finalize.md), outside the main stream.
 - **`finalize-pr.yml`:** the existing implemented cue `@claude` plus `ultima Probatio` finalizes/seals a PR (as does `@claude finalize`). This document does **not** change that live behavior. Do not post that phrase merely to request a preliminary review; use a bare `Probatio` for the soft seal before finalization. Recensio and Lustratio calls do not finalize even if prose mentions 'finalize'. The cue is ignored inside `code`, code blocks and `>` quotes, and in any comment carrying the Claude Code footer, so quoting it or a navigo reply can't seal a PR.
 - **Merge:** neither a finalized label nor a passing assessment merges a PR. Eric requests merge separately in the conversation or with the responsible merger. The call for it is *Coniunctio* (v2.3).
