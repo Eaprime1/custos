@@ -19,7 +19,11 @@ pass=0
 fail=0
 
 ok() { pass=$((pass + 1)); echo "ok   $1"; }
-bad() { fail=$((fail + 1)); echo "FAIL $1"; [ -n "${2:-}" ] && printf '     %s\n' "$2"; }
+bad() {
+  fail=$((fail + 1))
+  echo "FAIL $1"
+  if [ -n "${2:-}" ]; then printf '     %s\n' "$2"; fi
+}
 
 # expect_exit <label> <code> <args...>
 expect_exit() {
@@ -27,7 +31,7 @@ expect_exit() {
   shift 2
   bash "$Q" "$@" >/dev/null 2>&1
   local got=$?
-  [ "$got" -eq "$want" ] && ok "$label" || bad "$label" "exit $got, wanted $want"
+  if [ "$got" -eq "$want" ]; then ok "$label"; else bad "$label" "exit $got, wanted $want"; fi
 }
 
 # expect_match <label> <regex> <args...>
@@ -40,7 +44,7 @@ expect_match() {
 }
 
 # Shape of the Q-line.
-expect_match "Q-line first line" '^Q R · Update · `[0-9]{12}` · #0000 · custos → #custos$' -b "hello"
+expect_match "Q-line first line" "^Q R · Update · \`[0-9]{12}\` · #0000 · custos → #custos\$" -b "hello"
 expect_match "precedence and type" '^Q O · Alert · ' -p O -t Alert -b "x"
 expect_match "sequence padded" ' · #0042 · ' -b "x" -n 42
 expect_match "sender shown" ' · navigo_gcp-gemini → #custos$' -b "x" -s navigo_gcp-gemini
@@ -56,19 +60,19 @@ expect_match "newline flattened" '^BLUF: one two$' -b $'one\ntwo'
 # REF and hashing.
 printf 'carbonite\n' > "$SCRATCH/seal.txt"
 want_sum="$(sha256sum "$SCRATCH/seal.txt" | cut -d' ' -f1)"
-(
+if (
   cd "$SCRATCH" || exit 1
   out="$(bash "$Q" -b x -r seal.txt)"
   grep -q "^REF: seal.txt · sha256:$want_sum$" <<<"$out"
-) && ok "REF file gets sha256" || bad "REF file gets sha256"
+); then ok "REF file gets sha256"; else bad "REF file gets sha256"; fi
 expect_match "REF not a file, no hash" '^REF: PR #561$' -b x -r "PR #561"
 expect_match "absolute path not hashed" '^REF: /etc/hostname$' -b x -r /etc/hostname
 ln -s /etc/hostname "$SCRATCH/link.txt"
-(
+if (
   cd "$SCRATCH" || exit 1
   out="$(bash "$Q" -b x -r link.txt)"
   grep -q '^REF: link.txt$' <<<"$out"
-) && ok "symlink not hashed" || bad "symlink not hashed"
+); then ok "symlink not hashed"; else bad "symlink not hashed"; fi
 
 # Refusals.
 expect_exit "missing BLUF" 2
@@ -90,10 +94,18 @@ fi
 # Posting guards.
 out="$(bash "$Q" -b x --post 2>&1)"
 code=$?
-{ [ "$code" -eq 0 ] && grep -q "dry run, nothing posted" <<<"$out"; } && ok "no webhook is a dry run" || bad "no webhook is a dry run" "exit $code"
+if [ "$code" -eq 0 ] && grep -q "dry run, nothing posted" <<<"$out"; then
+  ok "no webhook is a dry run"
+else
+  bad "no webhook is a dry run" "exit $code"
+fi
 out="$(SLACK_CUSTOS_WEBHOOK="https://example.com/hook" bash "$Q" -b x --post 2>&1)"
 code=$?
-{ [ "$code" -eq 2 ] && ! grep -q "example.com" <<<"$out"; } && ok "foreign webhook refused, not echoed" || bad "foreign webhook refused, not echoed" "exit $code"
+if [ "$code" -eq 2 ] && ! grep -q "example.com" <<<"$out"; then
+  ok "foreign webhook refused, not echoed"
+else
+  bad "foreign webhook refused, not echoed" "exit $code"
+fi
 
 echo
 echo "$pass passed, $fail failed"

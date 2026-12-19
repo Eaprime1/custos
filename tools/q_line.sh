@@ -92,8 +92,14 @@ case "$prec" in Z | O | P | R) ;; *) die "precedence must be Z, O, P or R (got '
 case "$type" in Alert | Update | Cancel | Ack | Error) ;; *) die "type must be Alert, Update, Cancel, Ack or Error (got '$type')" ;; esac
 [ -n "$bluf" ] || die "a BLUF line is required (-b)"
 [ "${#bluf}" -le 280 ] || die "BLUF is ${#bluf} characters; keep it to 280"
-[[ "$seq" =~ ^[0-9]{1,9}$ ]] || die "sequence must be a whole number (got '$seq')"
-[[ "$sender" =~ ^[A-Za-z0-9_.-]{1,64}$ ]] || die "sender must be a plain name like navigo_gemini (got '$sender')"
+case "$seq" in
+  "" | *[!0-9]*) die "sequence must be a whole number (got '$seq')" ;;
+esac
+[ "${#seq}" -le 9 ] || die "sequence must be at most 9 digits (got '$seq')"
+case "$sender" in
+  "" | *[!A-Za-z0-9_.-]*) die "sender must be a plain name like navigo_gemini (got '$sender')" ;;
+esac
+[ "${#sender}" -le 64 ] || die "sender must be at most 64 characters"
 [ -n "$ask" ] || ask="none"
 [ -n "$dest" ] || dest="#custos"
 
