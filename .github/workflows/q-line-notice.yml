@@ -1,0 +1,98 @@
+# Custos — Q-line notice
+#
+# Repo-first pre-processing for the Slack hub: custos stamps, numbers and
+# fingerprints a notice, then posts it to #custos through an incoming webhook.
+# The format is in docs/slack-q-line.md and the builder is tools/q_line.sh.
+#
+# Run it by hand (Actions → Custos — Q-line notice → Run workflow), or call it
+# from another workflow with workflow_call.
+#
+# It posts only when the repo secret SLACK_CUSTOS_WEBHOOK is set. Without it
+# every run is a dry run: the notice goes to the job summary and nothing leaves
+# GitHub. Inputs reach the script through env, never inside run: (see
+# workflow-lint.yml).
+name: Custos — Q-line notice
+
+on:
+  workflow_dispatch:
+    inputs:
+      precedence:
+        description: "Z flash, O immediate, P priority, R routine"
+        type: choice
+        options: [R, P, O, Z]
+        default: R
+      msg_type:
+        description: "Message type"
+        type: choice
+        options: [Update, Alert, Ack, Cancel, Error]
+        default: Update
+      bluf:
+        description: "BLUF: the one-line point (280 characters at most)"
+        required: true
+        type: string
+      sender:
+        description: "Sender, a navigo name from the naming key"
+        type: string
+        default: custos
+      ref:
+        description: "REF: a repo path (gets a sha256), a PR or an issue"
+        type: string
+        default: ""
+      ask:
+        description: "ASK: none, placet?, or a dated MUST"
+        type: string
+        default: none
+  workflow_call:
+    inputs:
+      precedence: { type: string, default: R }
+      msg_type: { type: string, default: Update }
+      bluf: { type: string, required: true }
+      sender: { type: string, default: custos }
+      ref: { type: string, default: "" }
+      ask: { type: string, default: none }
+    secrets:
+      SLACK_CUSTOS_WEBHOOK:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: q-line-notice
+  cancel-in-progress: false
+
+jobs:
+  notice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and send the Q-line
+        env:
+          Q_PREC: ${{ inputs.precedence }}
+          Q_TYPE: ${{ inputs.msg_type }}
+          Q_BLUF: ${{ inputs.bluf }}
+          Q_SENDER: ${{ inputs.sender }}
+          Q_REF: ${{ inputs.ref }}
+          Q_ASK: ${{ inputs.ask }}
+          Q_SEQ: ${{ github.run_number }}
+          SLACK_CUSTOS_WEBHOOK: ${{ secrets.SLACK_CUSTOS_WEBHOOK }}
+        run: |
+          set -euo pipefail
+          text="$(bash tools/q_line.sh -p "$Q_PREC" -t "$Q_TYPE" -b "$Q_BLUF" \
+            -s "$Q_SENDER" -r "$Q_REF" -a "$Q_ASK" -n "$Q_SEQ" --post)"
+          {
+            echo "### Q-line notice"
+            if [ -n "$SLACK_CUSTOS_WEBHOOK" ]; then
+              echo "Posted to #custos."
+            else
+              echo "Dry run: SLACK_CUSTOS_WEBHOOK is not set, nothing posted."
+            fi
+            echo
+            echo '```'
+            printf '%s\n' "$text"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+# ∰🛠️🌿-custos_q_line_notice_v1
