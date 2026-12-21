@@ -18,6 +18,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `test_seal_observation.sh` (13 rows, needs Node, Python 3 and PyYAML)
   - `test_observation_log.sh` (102 checks on the rules, 29 on the workflow step; needs Node, Python 3 and PyYAML)
   - `test_check_workflow_injection.sh` (11 checks, needs Python 3)
+  - `test_q_line.sh` (24 checks, needs jq; posts nothing)
   - `test_validate_json_yaml.sh`
 - Deliverable: content and structure — quests, world lore, shell tools, device state, workflow configuration
 
@@ -51,6 +52,9 @@ bash tools/scan_lexeme.sh path/to/dir      # scan a specific subdirectory
 bash tools/scan_provenance.sh origin/main  # checks new .md files for a Prima-clock stamp (advisory)
 bash tools/stale_claims.sh               # lists backticked paths in CLAUDE.md and README.md the tree lacks (advisory, exits 0)
 python3 tools/check_workflow_injection.py --check .github/workflows   # ${{ }} inside run: scripts (exits 1 if found)
+
+# Slack hub notice (format in docs/slack-q-line.md; posts only with --post and the SLACK_CUSTOS_WEBHOOK secret)
+bash tools/q_line.sh -p R -t Update -b "one-line point" -r turns/log.md
 
 # Retrospective eval of finished work (read-only; pairs with the work-eval skill)
 bash tools/journey_scorecard.sh            # auto-score distribution across pr-journeys/, flags, saturation
