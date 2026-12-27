@@ -67,7 +67,7 @@ echo "== workflows =="
 shopt -s nullglob
 WFS=("$TARGET"/.github/workflows/*.yml "$TARGET"/.github/workflows/*.yaml)
 for W in "${WFS[@]}"; do
-  N="${W#$TARGET/}"
+  N="${W#"$TARGET"/}"
   grep -qE '^[[:space:]]*permissions:' "$W" || { echo "  [warn] $N: no permissions block (top or job level)"; WARN=$((WARN+1)); }
   U=$(grep -E '^[[:space:]]*-?[[:space:]]*uses:[[:space:]]*[^ .][^ ]*@' "$W" | grep -vcE '@[0-9a-f]{40}')
   [ "$U" -gt 0 ] && { echo "  [warn] $N: $U action(s) not pinned to a full commit SHA"; WARN=$((WARN+1)); }
