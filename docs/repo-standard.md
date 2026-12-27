@@ -31,7 +31,7 @@ at catching that kind of thing ourselves, and at keeping any one leak small.
 
 **In the files (navigo does these in each repo's PR):**
 
-1. Top-level `permissions:` on every workflow, as narrow as it can be.
+1. A `permissions:` block on every workflow (top or job level), as narrow as it can be.
 2. Every action pinned to a full commit SHA, Dependabot updating the pins.
 3. No secret in `echo`/`printf`/`cat`, no `set -x`, no step debug, in a job that holds secrets.
 4. No `pull_request_target` job that checks out PR code while secrets are present.
