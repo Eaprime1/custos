@@ -77,3 +77,50 @@ About 29 net new a day over these four days.
 
 - Should the ledger live here (public) or in a private home such as Drive? Sender counts show habits.
 - Which senders go on the protect list?
+
+## Pass of 2026-12-29
+
+Sampled: newest 50 inbox threads of 4 days, sent (30 days), drafts (first 15), label counts, xda
+(14 days), Electronic Goldmine (30 days), `_eaprime/vetting` (120 days), deadline words (10 days),
+tool notices (12 days), Drive searches for exports and audio. Mail and Drive were only read.
+
+### 1. Some mail is a delivery with a countdown
+- Source: an audio cleanup service. "Your file is ready" links last 7 days, then the file is deleted.
+- Drive showed the raw recordings and no cleaned copies. A copy kept elsewhere would not show.
+- Why it matters: the deadline is inside the body, and an unread notice hides it.
+- Ledger: `(deadline, loss)` plus a `fetched` state that is checked where the file should land.
+- Link: the creative chain in PR #564 (recording, cleaned, text, render).
+
+### 2. The ledger can close a todo by looking outside the mail
+- Source: the data export from a closing service, and Drive.
+- A copy sits in the operator's own Drive with the same byte size as the shared original.
+  Contents were not compared.
+- Why it matters: mail alone would still show this as open. States could run
+  `notice, requested, delivered, kept`, with `kept` confirmed in Drive.
+
+### 3. Invitations show a drifting profile
+- Source: an expert survey network, invitations on 2026-12-28 and 2026-12-29 about security
+  hardware, auto shop software and supplier sourcing.
+- Why it matters: this is the navigo2 guide's "who the world thinks you are" in one sender.
+  The topics could be logged over time and compared with the real skills.
+
+### 4. The miner feeds its own inbox
+- Source: Linear digests that list custos PR numbers, including earlier mining passes.
+- On 2026-12-29, PRs #562 to #565, #567 and #570 from this routine were open drafts.
+- Why it matters: each pass adds review work and notices, and later passes reread the noise.
+- Suggestion: merge or close the older drafts, and have later passes add to this file only when
+  something is new.
+
+### 5. xda: physical objects as inputs (headlines only)
+- Source: xda, 2026-12-29.
+- "Disney runs its parks on cheap NFC wristbands, and I copied the idea to run my house." NFC tags
+  could start a quest or a THEE capture from the Pixel 8.
+- "Claude and a LiDAR scanner to generate a 3D repair guide for their car." It sits next to the
+  vehicle anchor in the navigo2 guide.
+- "Two boards' Wi-Fi signals as an invisible tripwire" (ESP32), a parts list to price against.
+
+### Census point
+
+| Date | Inbox messages | Inbox unread |
+|------|----------------|--------------|
+| 2026-12-29 | 101,834 | 95,866 |
