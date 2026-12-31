@@ -1,0 +1,228 @@
+// Custos — Catena Recensionis: the three-gate review chain (pilot, dry run until live).
+// Design: docs/review-chain.md. Labels proposed for the lexicon to confirm.
+//
+//   Gate 1  Recensio          paid Claude review, or a substitute navigo's review
+//   Gate 2  Judicium Nostrum  the project's own review ("Us"); a pass sets `alpha`
+//   Gate 3  Omega             the owner's sign-off; the merge go-ahead stays his
+//
+// Each gate is bound to one head commit. Any new push takes the result labels off,
+// because a review covered the earlier head. This module never merges, never seals,
+// never approves a PR and never edits files.
+
+const MARK = '<!-- review-chain -->';
+const STATE_RE = /<!-- review-chain-state (\{[\s\S]*?\}) -->/;
+
+const LABELS = {
+  recensioAsk: 'recensio',            // request gate 1 (anyone with triage: owner or a navigo)
+  recensioDone: 'recensio-facta',     // gate 1 passed: Claude found nothing blocking
+  recensioFix: 'recensio-emenda',     // gate 1 found something to fix
+  recensioSub: 'recensio-vicaria',    // gate 1 done by a substitute navigo
+  alphaAsk: 'judicium-nostrum',       // request gate 2 (the navigo after its own review, or the owner)
+  alpha: 'alpha',                     // gate 2 passed: the project's go-ahead
+  omega: 'omega',                     // gate 3: the owner's sign-off, owner only
+};
+
+// Result labels that one head earns and the next head loses.
+const BOUND = [LABELS.recensioDone, LABELS.recensioFix, LABELS.recensioSub, LABELS.alpha, LABELS.omega];
+
+// Review authors accepted as a substitute gate 1. Login names are best known, not all verified;
+// the repo variable REVIEW_CHAIN_SUBSTITUTES (comma list) replaces this list.
+const DEFAULT_SUBSTITUTES = [
+  'copilot-pull-request-reviewer[bot]',
+  'chatgpt-codex-connector[bot]',
+  'gemini-code-assist[bot]',
+];
+
+const VERDICTS = {
+  recensio: ['facta', 'emenda'],
+  judicium: ['alpha', 'emenda', 'judicium'],
+};
+
+const short = (sha) => String(sha || '').slice(0, 7);
+const list = (s, fallback) => {
+  const items = String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
+  return items.length ? items : fallback;
+};
+
+// Live only when the owner has flipped the variable AND the token exists.
+function liveMode(varValue, secretSet) {
+  return String(varValue).toLowerCase() === 'true' && String(secretSet) === 'true';
+}
+
+// The labels to take off when the head moves.
+function toInvalidate(labelNames) {
+  return labelNames.filter((n) => BOUND.includes(n));
+}
+
+// A structured verdict from the Claude step, or null when it is missing or malformed.
+function parseVerdict(raw, gate) {
+  if (!raw) return null;
+  let v;
+  try { v = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
+  if (!v || !VERDICTS[gate] || !VERDICTS[gate].includes(v.verdict)) return null;
+  const blocking = Array.isArray(v.blocking) ? v.blocking.map(String).slice(0, 20) : [];
+  // A pass with blocking findings is not a pass.
+  const pass = gate === 'recensio' ? 'facta' : 'alpha';
+  const verdict = v.verdict === pass && blocking.length ? 'emenda' : v.verdict;
+  return { verdict, summary: String(v.summary || '').slice(0, 1500), blocking };
+}
+
+// The result label for a verdict.
+function labelFor(gate, verdict) {
+  if (gate === 'recensio') return verdict === 'facta' ? LABELS.recensioDone : LABELS.recensioFix;
+  return verdict === 'alpha' ? LABELS.alpha : null;
+}
+
+// Is this submitted review a substitute navigo's gate 1 for the current head?
+function isSubstituteReview(review, head, allowed) {
+  if (!review || !review.user) return false;
+  if (!allowed.map((a) => a.toLowerCase()).includes(String(review.user.login).toLowerCase())) return false;
+  return review.commit_id === head;
+}
+
+// May this sender ask for gate 2? The owner, or a listed navigo actor.
+function mayAskAlpha(sender, owner, allowed) {
+  const s = String(sender || '').toLowerCase();
+  return s === String(owner).toLowerCase() || allowed.map((a) => a.toLowerCase()).includes(s);
+}
+
+const OK_CONCLUSIONS = ['success', 'neutral', 'skipped'];
+
+// Everything gate 2 needs before the project's review may run.
+// checks: [{ name, status, conclusion }]; ownChecks: names of this chain's own jobs, ignored.
+function alphaPreconditions({ state, head, draft, checks, unresolved, ownChecks }) {
+  const reasons = [];
+  const g1 = state && state.recensio;
+  if (draft) reasons.push('the PR is a draft');
+  if (!g1 || g1.head !== head || !['facta', 'vicaria'].includes(g1.result)) {
+    reasons.push(`gate 1 (recensio) has not passed on head ${short(head)}`);
+  }
+  const others = (checks || []).filter((c) => !(ownChecks || []).includes(c.name));
+  const pending = others.filter((c) => c.status !== 'completed').map((c) => c.name);
+  const failed = others.filter((c) => c.status === 'completed' && !OK_CONCLUSIONS.includes(c.conclusion)).map((c) => c.name);
+  if (pending.length) reasons.push(`checks still running: ${pending.join(', ')}`);
+  if (failed.length) reasons.push(`checks not green: ${failed.join(', ')}`);
+  if (unresolved > 0) reasons.push(`${unresolved} review thread(s) unresolved`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+// Omega: the owner's label only. Without Alpha on this head it is still his call; it is recorded as such.
+function omegaCheck({ sender, owner, state, head }) {
+  if (String(sender).toLowerCase() !== String(owner).toLowerCase()) return { keep: false, note: 'only the owner gives Omega' };
+  const a = state && state.judicium;
+  const withAlpha = !!(a && a.head === head && a.result === 'alpha');
+  return { keep: true, withAlpha, note: withAlpha ? 'given with Alpha on this head' : 'given without Alpha on this head (owner\'s call)' };
+}
+
+function readState(body) {
+  const m = String(body || '').match(STATE_RE);
+  if (!m) return {};
+  try { return JSON.parse(m[1]); } catch { return {}; }
+}
+
+const GATE_ROWS = [
+  ['recensio', 'Gate 1 · Recensio'],
+  ['judicium', 'Gate 2 · Judicium Nostrum (Alpha)'],
+  ['omega', 'Gate 3 · Omega'],
+];
+
+function renderRecord(state, head, dryRun) {
+  const rows = GATE_ROWS.map(([key, title]) => {
+    const g = state[key];
+    if (!g) return `| ${title} | open | | | |`;
+    const current = g.head === head ? 'this head' : `old head ${short(g.head)}`;
+    return `| ${title} | ${g.result} | \`${short(g.head)}\` (${current}) | ${g.by || ''} | ${g.at || ''} |`;
+  });
+  const notes = (state.notes || []).slice(-6).map((n) => `- ${n}`);
+  return [
+    MARK,
+    `<!-- review-chain-state ${JSON.stringify(state)} -->`,
+    `## ⛓ Catena Recensionis${dryRun ? ' (dry run)' : ''}`,
+    '',
+    `Head \`${short(head)}\`. A new push clears every result below.`,
+    '',
+    '| Gate | Result | Head | By | When (UTC) |',
+    '|---|---|---|---|---|',
+    ...rows,
+    '',
+    notes.length ? '**Notes**' : '',
+    ...notes,
+    '',
+    '_Labels: `recensio` asks gate 1, `judicium-nostrum` asks gate 2, `omega` is the owner\'s. Nothing here merges._',
+  ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
+}
+
+function stamp() {
+  return new Date().toISOString().slice(0, 16).replace('T', ' ');
+}
+
+function note(state, text) {
+  state.notes = [...(state.notes || []), `${stamp()} ${text}`].slice(-12);
+  return state;
+}
+
+// ---- GitHub side (used by .github/workflows/review-chain.yml) ----
+
+async function findRecord({ github, repo, number }) {
+  const all = await github.paginate(github.rest.issues.listComments, { ...repo, issue_number: number, per_page: 100 });
+  return all.find((c) => c.user && c.user.login === 'github-actions[bot]' && (c.body || '').startsWith(MARK)) || null;
+}
+
+async function loadState(ctx) {
+  const rec = await findRecord(ctx);
+  return { rec, state: rec ? readState(rec.body) : {} };
+}
+
+async function saveState({ github, repo, number, rec, state, head, dryRun }) {
+  const body = renderRecord(state, head, dryRun);
+  if (rec) await github.rest.issues.updateComment({ ...repo, comment_id: rec.id, body });
+  else await github.rest.issues.createComment({ ...repo, issue_number: number, body });
+}
+
+const LABEL_COLORS = {
+  'recensio': ['1d76db', 'Ask gate 1: the paid Claude review (or a substitute navigo)'],
+  'recensio-facta': ['0e8a16', 'Gate 1 passed on this head'],
+  'recensio-emenda': ['d93f0b', 'Gate 1 found something to fix'],
+  'recensio-vicaria': ['5319e7', 'Gate 1 done by a substitute navigo on this head'],
+  'judicium-nostrum': ['1d76db', 'Ask gate 2: the project\'s own review (Us)'],
+  'alpha': ['0e8a16', 'Gate 2 passed: the project\'s go-ahead on this head'],
+  'omega': ['000000', 'Gate 3: the owner\'s sign-off (owner only)'],
+};
+
+async function ensureLabel({ github, repo }, name) {
+  try { await github.rest.issues.getLabel({ ...repo, name }); } catch (e) {
+    if (e.status !== 404) throw e;
+    const [color, description] = LABEL_COLORS[name] || ['ededed', ''];
+    await github.rest.issues.createLabel({ ...repo, name, color, description });
+  }
+}
+
+async function addLabel(ctx, name) {
+  await ensureLabel(ctx, name);
+  await ctx.github.rest.issues.addLabels({ ...ctx.repo, issue_number: ctx.number, labels: [name] });
+}
+
+async function removeLabel(ctx, name) {
+  try { await ctx.github.rest.issues.removeLabel({ ...ctx.repo, issue_number: ctx.number, name }); } catch (e) {
+    if (e.status !== 404) throw e;
+  }
+}
+
+async function unresolvedThreads({ github, repo, number }) {
+  const q = `query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){
+    reviewThreads(first:100){nodes{isResolved}}}}}`;
+  const d = await github.graphql(q, { o: repo.owner, r: repo.repo, n: number });
+  return d.repository.pullRequest.reviewThreads.nodes.filter((t) => !t.isResolved).length;
+}
+
+async function headChecks({ github, repo, head }) {
+  const runs = await github.paginate(github.rest.checks.listForRef, { ...repo, ref: head, per_page: 100 });
+  return runs.map((r) => ({ name: r.name, status: r.status, conclusion: r.conclusion }));
+}
+
+module.exports = {
+  MARK, LABELS, BOUND, DEFAULT_SUBSTITUTES, VERDICTS,
+  liveMode, toInvalidate, parseVerdict, labelFor, isSubstituteReview, mayAskAlpha,
+  alphaPreconditions, omegaCheck, readState, renderRecord, note, list, short, stamp,
+  loadState, saveState, addLabel, removeLabel, unresolvedThreads, headChecks,
+};
