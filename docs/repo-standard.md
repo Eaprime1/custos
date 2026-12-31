@@ -115,8 +115,10 @@ the owner deletes it.
 ## 8. Driftwood
 
 Every repo has `driftwood/`. Anything out of scope lands there, one file per
-piece. A routine reads every repo's driftwood and carries pieces home. The
-name `myrtlewood` (the myrtle drift) is the owner's call.
+piece. A routine reads every repo's driftwood and carries pieces home. Woodstock (what
+someone brings back from going out past the scope, such as fetching an image and
+returning with a story arc) lands in the same place, marked `woodstock` in its
+file name. The name `myrtlewood` (the myrtle drift) is the owner's call.
 
 ---
 
