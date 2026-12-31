@@ -1,6 +1,6 @@
 # Repo Standard
 
-Prima-clock 202612270936 · owner's ask, 20261227 overnight batch · status: draft until sealed
+Prima-clock: 202612270936 · owner's ask, 20261227 overnight batch · status: draft until sealed
 
 One standard every Eaprime1 repo carries, so a mass update can run with as
 few owner steps as possible while keeping the normal road. Templates live in

@@ -1,6 +1,6 @@
 # State of the Project
 
-Prima-clock 202612270936 · the custos rollup · each repo keeps its own `STATE.md` (template: `templates/repo-standard/STATE.md`)
+Prima-clock: 202612270936 · the custos rollup · each repo keeps its own `STATE.md` (template: `templates/repo-standard/STATE.md`)
 
 Each repo's line here is copied from its `STATE.md` when that repo's standard
 PR merges. Until then the line comes from the survey in

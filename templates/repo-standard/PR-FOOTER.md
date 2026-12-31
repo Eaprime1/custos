@@ -16,3 +16,5 @@
 - **sigillum** - seal (owner only)
 
 The navigo comments "ready to merge" when checks pass. Reply `^^^sigillum` and the navigo merges.
+
+<!-- Prima-clock: 202612270936 (repo standard template, custos PR 569) -->

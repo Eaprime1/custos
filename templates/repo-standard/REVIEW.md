@@ -17,3 +17,5 @@ For the owner or the Shepherd. Read the first section; skim the rest.
 ## Decisions waiting on you
 
 - none / the question
+
+<!-- Prima-clock: 202612270936 (repo standard template, custos PR 569) -->

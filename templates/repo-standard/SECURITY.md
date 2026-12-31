@@ -28,3 +28,5 @@ writes back about what was done. A first reply aims for within 7 days.
   called ready.
 
 Standard: https://github.com/Eaprime1/custos/blob/main/docs/repo-standard.md
+
+<!-- Prima-clock: 202612270936 (repo standard template, custos PR 569) -->

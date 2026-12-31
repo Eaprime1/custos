@@ -17,3 +17,5 @@ file name, `YYYYMMDDHHMM_woodstock_short-name.md`, so the routine can tell
 them apart.
 
 The name may become `myrtlewood` (the myrtle drift). That is the owner's call.
+
+<!-- Prima-clock: 202612270936 (repo standard template, custos PR 569) -->

@@ -1,6 +1,6 @@
 # State of {{REPO}}
 
-Prima-clock {{STAMP}} · rolls up into custos docs/state-of-the-project.md
+Stamp {{STAMP}} · rolls up into custos docs/state-of-the-project.md
 
 **What it is:** one sentence.
 **Status:** active / resting / archive-ready
@@ -12,3 +12,5 @@ Prima-clock {{STAMP}} · rolls up into custos docs/state-of-the-project.md
 ## Driftwood
 
 Out-of-scope items that washed up here are in `driftwood/`. Count: 0.
+
+<!-- Prima-clock: 202612270936 (repo standard template, custos PR 569) -->

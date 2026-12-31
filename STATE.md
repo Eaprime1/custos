@@ -1,6 +1,6 @@
 # State of custos
 
-Prima-clock 202612270936 · rolls up into custos docs/state-of-the-project.md
+Prima-clock: 202612270936 · rolls up into custos docs/state-of-the-project.md
 
 **What it is:** the convergence hub: governance, the seal road, and the system-wide Repo Standard.
 **Status:** active
