@@ -15,7 +15,7 @@ survey is in `docs/repo-survey/`.
 | `LICENSE.md` | free to fork, with terms | repo-specific, owner's choice |
 | `SECURITY.md` | how to report privately, what we do | `SECURITY.md` |
 | `.gitignore` | keeps local and secret files out | per language |
-| `.github/CODEOWNERS` | `* @eaprime1`, so every PR lists the owner | one line |
+| `.github/CODEOWNERS` | `* @eaprime1`, so a PR opened by anyone else asks the owner to review | one line |
 | `.github/PULL_REQUEST_TEMPLATE.md` | Intent / What Arrived / Resonance + the Latin footer | custos template + `PR-FOOTER.md` |
 | `.github/dependabot.yml` | keeps SHA pins current, one grouped PR a week | `dependabot.yml` |
 | `STATE.md` | this repo's own State of the Project | `STATE.md` |
@@ -56,7 +56,7 @@ the road and the bare meaning of each word (`sigillum - seal`). Nobody has to
 look a word up mid-review.
 
 1. Navigo opens a **draft** PR with a `REVIEW.md`-style file review in the description.
-2. Navigo moves it to **ready for review** when checks pass. `CODEOWNERS` lists the owner on it.
+2. Navigo moves it to **ready for review** when checks pass, and assigns the owner. (Navigo PRs open under the owner's account, and GitHub never asks an author to review their own PR, so CODEOWNERS can't list him on these; the assignment does.)
 3. Navigo comments that it is ready to merge.
 4. Owner reads what the file review points at, and replies `^^^sigillum` (the seal).
 5. Navigo merges.
