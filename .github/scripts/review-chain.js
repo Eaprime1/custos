@@ -54,16 +54,23 @@ function toInvalidate(labelNames) {
   return labelNames.filter((n) => BOUND.includes(n));
 }
 
+const PASS = { recensio: 'facta', judicium: 'alpha' };
+const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+
+function readJson(raw) {
+  if (typeof raw !== 'string') return raw || null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
+const blockingOf = (v) => (Array.isArray(v.blocking) ? v.blocking.map(String).slice(0, 20) : []);
+
 // A structured verdict from the Claude step, or null when it is missing or malformed.
 function parseVerdict(raw, gate) {
-  if (!raw) return null;
-  let v;
-  try { v = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return null; }
-  if (!v || !VERDICTS[gate] || !VERDICTS[gate].includes(v.verdict)) return null;
-  const blocking = Array.isArray(v.blocking) ? v.blocking.map(String).slice(0, 20) : [];
+  const v = readJson(raw);
+  if (!VERDICTS[gate]?.includes(v?.verdict)) return null;
+  const blocking = blockingOf(v);
   // A pass with blocking findings is not a pass.
-  const pass = gate === 'recensio' ? 'facta' : 'alpha';
-  const verdict = v.verdict === pass && blocking.length ? 'emenda' : v.verdict;
+  const verdict = v.verdict === PASS[gate] && blocking.length ? 'emenda' : v.verdict;
   return { verdict, summary: String(v.summary || '').slice(0, 1500), blocking };
 }
 
@@ -75,43 +82,56 @@ function labelFor(gate, verdict) {
 
 // Is this submitted review a substitute navigo's gate 1 for the current head?
 function isSubstituteReview(review, head, allowed) {
-  if (!review || !review.user) return false;
-  if (!allowed.map((a) => a.toLowerCase()).includes(String(review.user.login).toLowerCase())) return false;
+  const login = review?.user?.login;
+  if (!login || !allowed.some((a) => same(a, login))) return false;
   return review.commit_id === head;
 }
 
 // May this sender ask for gate 2? The owner, or a listed navigo actor.
 function mayAskAlpha(sender, owner, allowed) {
-  const s = String(sender || '').toLowerCase();
-  return s === String(owner).toLowerCase() || allowed.map((a) => a.toLowerCase()).includes(s);
+  return same(sender, owner) || allowed.some((a) => same(a, sender));
 }
 
 const OK_CONCLUSIONS = ['success', 'neutral', 'skipped'];
 
-// Everything gate 2 needs before the project's review may run.
-// checks: [{ name, status, conclusion }]; ownChecks: names of this chain's own jobs, ignored.
-function alphaPreconditions({ state, head, draft, checks, unresolved, ownChecks }) {
-  const reasons = [];
-  const g1 = state && state.recensio;
-  if (draft) reasons.push('the PR is a draft');
-  if (!g1 || g1.head !== head || !['facta', 'vicaria'].includes(g1.result)) {
-    reasons.push(`gate 1 (recensio) has not passed on head ${short(head)}`);
-  }
-  const others = (checks || []).filter((c) => !(ownChecks || []).includes(c.name));
+// Did this gate end with one of these results on this head?
+function passedOn(gate, head, results) {
+  return gate?.head === head && results.includes(gate.result);
+}
+
+// Reasons the other checks on the head are not yet green. ownChecks: this chain's own jobs, ignored.
+function checkReasons(checks, ownChecks) {
+  const own = ownChecks || [];
+  const others = (checks || []).filter((c) => !own.includes(c.name));
   const pending = others.filter((c) => c.status !== 'completed').map((c) => c.name);
   const failed = others.filter((c) => c.status === 'completed' && !OK_CONCLUSIONS.includes(c.conclusion)).map((c) => c.name);
+  const reasons = [];
   if (pending.length) reasons.push(`checks still running: ${pending.join(', ')}`);
   if (failed.length) reasons.push(`checks not green: ${failed.join(', ')}`);
+  return reasons;
+}
+
+// Everything gate 2 needs before the project's review may run.
+// checks: [{ name, status, conclusion }].
+function alphaPreconditions({ state, head, draft, checks, unresolved, ownChecks }) {
+  const reasons = [];
+  if (draft) reasons.push('the PR is a draft');
+  if (!passedOn(state?.recensio, head, ['facta', 'vicaria'])) reasons.push(`gate 1 (recensio) has not passed on head ${short(head)}`);
+  reasons.push(...checkReasons(checks, ownChecks));
   if (unresolved > 0) reasons.push(`${unresolved} review thread(s) unresolved`);
   return { ok: reasons.length === 0, reasons };
 }
 
+const OMEGA_NOTES = {
+  true: 'given with Alpha on this head',
+  false: 'given without Alpha on this head (owner\'s call)',
+};
+
 // Omega: the owner's label only. Without Alpha on this head it is still his call; it is recorded as such.
 function omegaCheck({ sender, owner, state, head }) {
-  if (String(sender).toLowerCase() !== String(owner).toLowerCase()) return { keep: false, note: 'only the owner gives Omega' };
-  const a = state && state.judicium;
-  const withAlpha = !!(a && a.head === head && a.result === 'alpha');
-  return { keep: true, withAlpha, note: withAlpha ? 'given with Alpha on this head' : 'given without Alpha on this head (owner\'s call)' };
+  if (!same(sender, owner)) return { keep: false, note: 'only the owner gives Omega' };
+  const withAlpha = passedOn(state?.judicium, head, ['alpha']);
+  return { keep: true, withAlpha, note: OMEGA_NOTES[withAlpha] };
 }
 
 function readState(body) {
@@ -165,7 +185,7 @@ function note(state, text) {
 
 async function findRecord({ github, repo, number }) {
   const all = await github.paginate(github.rest.issues.listComments, { ...repo, issue_number: number, per_page: 100 });
-  return all.find((c) => c.user && c.user.login === 'github-actions[bot]' && (c.body || '').startsWith(MARK)) || null;
+  return all.find((c) => c.user?.login === 'github-actions[bot]' && (c.body || '').startsWith(MARK)) || null;
 }
 
 async function loadState(ctx) {
