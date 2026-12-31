@@ -1,6 +1,6 @@
 # File review for this PR
 
-*For the owner or the Shepherd. Read the first section; skim the rest.*
+For the owner or the Shepherd. Read the first section; skim the rest.
 
 ## Worth your eyes
 

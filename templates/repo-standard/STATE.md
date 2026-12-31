@@ -1,6 +1,6 @@
 # State of {{REPO}}
 
-*Prima-clock {{STAMP}} · rolls up into custos docs/state-of-the-project.md*
+Prima-clock {{STAMP}} · rolls up into custos docs/state-of-the-project.md
 
 **What it is:** one sentence.
 **Status:** active / resting / archive-ready
