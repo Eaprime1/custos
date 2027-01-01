@@ -124,3 +124,40 @@ tool notices (12 days), Drive searches for exports and audio. Mail and Drive wer
 | Date | Inbox messages | Inbox unread |
 |------|----------------|--------------|
 | 2026-12-29 | 101,834 | 95,866 |
+
+## Pass of 2027-01-01
+
+Sampled: newest 50 inbox threads of 7 days, sent (60 days), label counts, xda and Electronic
+Goldmine (60 days), topic alerts (10 days), expiry wording (5 days). Mail was only read.
+
+### 1. Topic alerts are a sensor that is already running
+- Source: a daily Google Alert on bismuth, 10 messages from 2026-12-22 to 12-31 in the search, all unread.
+- One issue (12-30) mixes supply news with research on ceramics, battery separators and perovskites.
+- Why it matters: this is a feed the operator chose, unlike most of the inbox. It can be mined by
+  link, with price items kept as a dated series.
+- Link: the parts price feed in the navigo2 guide, and Electronic Goldmine as the buying side.
+
+### 2. A digest needs identity one level down
+- Source: the same alert. Two messages on 12-31 share a subject and thread and carry different items.
+- Why it matters: merging by subject would lose content. For digests the carbonite is the item
+  (its link), and the message is only a carrier.
+
+### 3. "Tomorrow" that comes back is not a deadline
+- Source: a rewards app sent "coins expiring tomorrow" on 12-28 and again on 01-01, same subject.
+- A subscription trial reminder also came twice (12-26, 12-31), with one fixed date both times.
+- Why it matters: repetition separates the two. Put an absolute date on the todo list; count a
+  rolling "tomorrow" against the sender.
+
+### 4. Silence can be a ledger field
+- Source: xda. It arrived daily for most of the month; nothing newer than 12-30 was found on 01-01.
+  A holiday pause is the likely reason, and spam is not visible to this search.
+- Why it matters: `expected_interval` beside `last_seen` would flag a protected source that stops,
+  for example when a filter starts catching it.
+
+### Census point
+
+| Date | Inbox messages | Inbox unread |
+|------|----------------|--------------|
+| 2027-01-01 | 101,973 | 96,005 |
+
+Since 12-29 both counts rose by 139, about 46 a day.
