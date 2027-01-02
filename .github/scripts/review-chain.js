@@ -90,10 +90,13 @@ const vicariaResult = (reviewState) => (String(reviewState).toUpperCase() === 'C
 
 // May a substitute's review record gate 1 on this head? Not over Claude's own verdict on the same
 // head, unless the substitute is the stricter one (a change request).
+// A pass never overwrites a change request on the same head, whoever made it: only a new head or a
+// fresh Claude review (the recensio label) clears an emenda.
 function substituteMayRecord(state, head, result) {
   if (result === 'emenda') return true;
   const g1 = state?.recensio;
-  return !(g1?.head === head && g1.by === 'claude');
+  if (g1?.head !== head) return true;
+  return g1.by !== 'claude' && g1.result !== 'emenda';
 }
 
 // Result labels on the PR that the record does not back for this head: each must come off.
@@ -225,11 +228,25 @@ async function loadState(ctx) {
   return { rec, state: rec ? readState(rec.body) : {} };
 }
 
-async function saveState({ github, repo, number, rec, state, head, dryRun }) {
-  // Every run reconciles: a result label that the record does not back for the current head comes off,
-  // even if the run that should have cleared it after a push never ran.
-  const ctx = { github, repo, number };
-  for (const name of staleBound(await currentLabels(ctx), state, head)) await removeLabel(ctx, name);
+// The PR's head as it is now, not as the event that started this run saw it.
+async function currentHead({ github, repo, number }) {
+  const { data } = await github.rest.pulls.get({ ...repo, pull_number: number });
+  return data.head.sha;
+}
+
+// Removes the result labels the record does not back for the PR's current head. Returns their names.
+async function reconcile(ctx, state) {
+  const head = await currentHead(ctx);
+  const stale = staleBound(await currentLabels(ctx), state, head);
+  for (const name of stale) await removeLabel(ctx, name);
+  return { head, stale };
+}
+
+async function saveState({ github, repo, number, rec, state, dryRun }) {
+  // Every run reconciles against the PR's current head, fetched now: a label from an older head comes
+  // off even if a review of that head finished after the push, and a label the record backs for the
+  // current head stays, even if a delayed cleanup runs after it was set.
+  const { head } = await reconcile({ github, repo, number }, state);
   const body = renderRecord(state, head, dryRun);
   if (rec) await github.rest.issues.updateComment({ ...repo, comment_id: rec.id, body });
   else await github.rest.issues.createComment({ ...repo, issue_number: number, body });
@@ -322,5 +339,5 @@ module.exports = {
   liveMode, toInvalidate, parseVerdict, labelFor, isSubstituteReview, mayAskAlpha, gate1Swap, vicariaResult, substituteMayRecord, staleBound,
   alphaPreconditions, omegaCheck, readState, renderRecord, note, list, short, stamp,
   loadState, saveState, addLabel, removeLabel, unresolvedThreads, headChecks,
-  currentLabels, ensureAllLabels, applyGate1, applyGate2,
+  currentLabels, ensureAllLabels, applyGate1, applyGate2, currentHead, reconcile,
 };

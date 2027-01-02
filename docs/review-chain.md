@@ -49,7 +49,8 @@ A submitted review from a listed substitute (`REVIEW_CHAIN_SUBSTITUTES`, default
 - Labels set by the workflow's own token start no new runs, so gate 2 never starts by itself: someone asks for it.
 - The ask labels (`recensio`, `judicium-nostrum`, `omega`) must exist before they can be picked in GitHub's label menu. The chain creates all seven on the first push to any PR once the workflow is on main; in custos the labels file does the same.
 - A substitute's change request counts as `recensio-emenda`, not a pass. Only one gate-1 result label stands at a time, a failing gate 1 withdraws Alpha, and a later project review that does not pass takes `alpha` off. A substitute's review never overwrites Claude's own gate-1 verdict on the same head, unless it is a change request.
-- Every run reconciles the result labels against the current head when it saves the record, and the head-moved cleanup runs in its own queue, so a label from an older head cannot linger.
+- Every run reconciles the result labels against the PR's current head, fetched when it saves the record: a label from an older head comes off, and a label the record backs for the current head stays. The head-moved cleanup runs in its own queue.
+- A pass never overwrites a change request on the same head, whoever made it. Only a new head or a fresh Claude review clears it.
 - The pilot does not yet make `alpha` or `omega` a required check, and `finalize-pr.yml` does not read them. That is a later step for the owner to rule on.
 
 ---

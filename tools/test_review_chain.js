@@ -63,6 +63,9 @@ eq('sub record: over claude facta', chain.substituteMayRecord({ recensio: { head
 eq('sub record: stricter change request', chain.substituteMayRecord({ recensio: { head: HEAD_SHA, result: 'facta', by: 'claude' } }, HEAD_SHA, 'emenda'), true);
 eq('sub record: claude on old head', chain.substituteMayRecord({ recensio: { head: OLD_SHA, result: 'emenda', by: 'claude' } }, HEAD_SHA, 'vicaria'), true);
 
+eq('sub record: pass over a substitute emenda', chain.substituteMayRecord({ recensio: { head: HEAD_SHA, result: 'emenda', by: 'chatgpt-codex-connector[bot]' } }, HEAD_SHA, 'vicaria'), false);
+eq('sub record: pass over a substitute pass', chain.substituteMayRecord({ recensio: { head: HEAD_SHA, result: 'vicaria', by: 'gemini-code-assist[bot]' } }, HEAD_SHA, 'vicaria'), true);
+
 // staleBound: result labels the record does not back for this head
 eq('stale: old-head alpha and gate 1', chain.staleBound(['alpha', 'recensio-facta', 'held'], { recensio: { head: OLD_SHA }, judicium: { head: OLD_SHA } }, HEAD_SHA), ['alpha', 'recensio-facta']);
 eq('stale: current head kept', chain.staleBound(['alpha', 'recensio-facta'], { recensio: { head: HEAD_SHA }, judicium: { head: HEAD_SHA } }, HEAD_SHA), []);

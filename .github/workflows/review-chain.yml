@@ -413,11 +413,11 @@ jobs:
             const pr = context.payload.pull_request;
             const ctx = { github, repo: context.repo, number: pr.number };
             await chain.ensureAllLabels(ctx);
-            const stale = chain.toInvalidate(await chain.currentLabels(ctx));
             const { rec, state } = await chain.loadState(ctx);
+            // Reconcile against the PR's head as it is now, and keep what the record backs for it.
+            const { head, stale } = await chain.reconcile(ctx, state);
             if (!stale.length && !rec) { core.info('No chain results to clear.'); return; }
-            for (const name of stale) await chain.removeLabel(ctx, name);
-            if (stale.length) chain.note(state, `Head moved to ${chain.short(pr.head.sha)}: cleared ${stale.join(', ')}.`);
-            await chain.saveState({ ...ctx, rec, state, head: pr.head.sha, dryRun: false });
+            if (stale.length) chain.note(state, `Head moved to ${chain.short(head)}: cleared ${stale.join(', ')}.`);
+            await chain.saveState({ ...ctx, rec, state, dryRun: false });
 
 # ∰🛠️🌿🔒-custos_canon
