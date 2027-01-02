@@ -92,11 +92,14 @@ const vicariaResult = (reviewState) => (String(reviewState).toUpperCase() === 'C
 // head, unless the substitute is the stricter one (a change request).
 // A pass never overwrites a change request on the same head, whoever made it: only a new head or a
 // fresh Claude review (the recensio label) clears an emenda.
+// A substitute's pass also needs gate 1 to have been asked (the recensio label) on this head, so an
+// unasked review never stands in for the paid review. A change request always counts.
+const askedOn = (state, head) => state?.asked?.recensio === head;
+const yieldsToPass = (g1, head) => g1?.head !== head || (g1.by !== 'claude' && g1.result !== 'emenda');
+
 function substituteMayRecord(state, head, result) {
   if (result === 'emenda') return true;
-  const g1 = state?.recensio;
-  if (g1?.head !== head) return true;
-  return g1.by !== 'claude' && g1.result !== 'emenda';
+  return askedOn(state, head) && yieldsToPass(state?.recensio, head);
 }
 
 // The gate-1 verdict from every substitute review on this head, read from the API rather than
@@ -118,13 +121,17 @@ function substituteVerdict(reviews, head, allowed) {
 }
 
 // Result labels on the PR that the record does not back for this head: each must come off.
+// A label is backed only by the matching result on this head, not by the head alone.
+const GATE1_RESULT_OF = Object.fromEntries(Object.entries(GATE1_RESULTS).map(([r, l]) => [l, r]));
+
+function backedBy(state, head, label) {
+  if (label in GATE1_RESULT_OF) return passedOn(state?.recensio, head, [GATE1_RESULT_OF[label]]);
+  if (label === LABELS.alpha) return passedOn(state?.judicium, head, ['alpha']);
+  return state?.omega?.head === head;
+}
+
 function staleBound(labelNames, state, head) {
-  const onHead = (gate) => state?.[gate]?.head === head;
-  const backing = {
-    [LABELS.recensioDone]: onHead('recensio'), [LABELS.recensioFix]: onHead('recensio'),
-    [LABELS.recensioSub]: onHead('recensio'), [LABELS.alpha]: onHead('judicium'), [LABELS.omega]: onHead('omega'),
-  };
-  return labelNames.filter((n) => n in backing && !backing[n]);
+  return labelNames.filter((n) => BOUND.includes(n) && !backedBy(state, head, n));
 }
 
 // The result label for a verdict.
@@ -199,6 +206,9 @@ const GATE_ROWS = [
   ['omega', 'Gate 3 · Omega'],
 ];
 
+// The state as JSON with < and > escaped, so no review text inside it can close the HTML comment.
+const stateJson = (state) => JSON.stringify(state).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+
 function renderRecord(state, head, dryRun) {
   const rows = GATE_ROWS.map(([key, title]) => {
     const g = state[key];
@@ -209,7 +219,7 @@ function renderRecord(state, head, dryRun) {
   const notes = (state.notes || []).slice(-6).map((n) => `- ${n}`);
   return [
     MARK,
-    `<!-- review-chain-state ${JSON.stringify(state)} -->`,
+    `<!-- review-chain-state ${stateJson(state)} -->`,
     `## ⛓ Catena Recensionis${dryRun ? ' (dry run)' : ''}`,
     '',
     `Head \`${short(head)}\`. A new push clears every result below.`,
@@ -330,8 +340,18 @@ async function ensureAllLabels(ctx) {
   for (const name of Object.values(LABELS)) await ensureLabel(ctx, name);
 }
 
+// True, with a note, when the PR's head is no longer the head a result was earned on.
+async function headMoved(ctx, state, head, what) {
+  const now = await currentHead(ctx);
+  if (now === head) return false;
+  note(state, `${what} for ${short(head)} not applied: the head moved to ${short(now)}.`);
+  return true;
+}
+
 // Records gate 1 and leaves exactly one gate-1 result label. A failing gate 1 revokes Alpha.
+// Returns false, and records nothing, when the head has moved since the review started.
 async function applyGate1(ctx, state, { head, result, by }) {
+  if (await headMoved(ctx, state, head, `Gate 1 (${result})`)) return false;
   state.recensio = { head, result, by, at: stamp() };
   const swap = gate1Swap(result);
   for (const name of swap.remove) await removeLabel(ctx, name);
@@ -340,10 +360,13 @@ async function applyGate1(ctx, state, { head, result, by }) {
     delete state.judicium;
     note(state, 'Alpha withdrawn: gate 1 no longer passes.');
   }
+  return true;
 }
 
-// Records gate 2. Alpha stands only while the latest project review passes. Returns the label set, or null.
+// Records gate 2. Alpha stands only while the latest project review passes. Returns the label set,
+// null when none, or false when the head moved and nothing was recorded.
 async function applyGate2(ctx, state, { head, result, by }) {
+  if (await headMoved(ctx, state, head, `Gate 2 (${result})`)) return false;
   state.judicium = { head, result, by, at: stamp() };
   const label = labelFor('judicium', result);
   if (label) await addLabel(ctx, label);
@@ -351,13 +374,25 @@ async function applyGate2(ctx, state, { head, result, by }) {
   return label;
 }
 
+// A commit status (the older status API) in the same shape as a check run.
+const statusAsCheck = (s) => ({ name: s.context, status: s.state === 'pending' ? 'in_progress' : 'completed', conclusion: s.state });
+
+// Check runs and commit statuses on the head: gate 2 needs both green.
 async function headChecks({ github, repo, head }) {
   const runs = await github.paginate(github.rest.checks.listForRef, { ...repo, ref: head, per_page: 100 });
-  return runs.map((r) => ({ name: r.name, status: r.status, conclusion: r.conclusion }));
+  const { data } = await github.rest.repos.getCombinedStatusForRef({ ...repo, ref: head, per_page: 100 });
+  return [
+    ...runs.map((r) => ({ name: r.name, status: r.status, conclusion: r.conclusion })),
+    ...(data.statuses || []).map(statusAsCheck),
+  ];
 }
+
+// This chain's own jobs, left out when gate 2 reads the checks on the head.
+const OWN_CHECKS = ['chain · recensio', 'chain · vicaria', 'chain · judicium', 'chain · omega', 'chain · head moved'];
 
 module.exports = {
   MARK, LABELS, BOUND, DEFAULT_SUBSTITUTES, VERDICTS,
+  OWN_CHECKS, backedBy, statusAsCheck,
   liveMode, toInvalidate, parseVerdict, labelFor, isSubstituteReview, mayAskAlpha, gate1Swap, vicariaResult, substituteMayRecord, staleBound, substituteVerdict,
   alphaPreconditions, omegaCheck, readState, renderRecord, note, list, short, stamp,
   loadState, saveState, addLabel, removeLabel, unresolvedThreads, headChecks,

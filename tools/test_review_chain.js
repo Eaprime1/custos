@@ -57,14 +57,18 @@ eq('vicaria: changes requested', chain.vicariaResult('CHANGES_REQUESTED'), 'emen
 eq('pre: substitute emenda blocks', chain.alphaPreconditions({ state: { recensio: { head: HEAD_SHA, result: 'emenda' } }, head: HEAD_SHA, draft: false, checks: [], unresolved: 0 }).ok, false);
 
 // substituteMayRecord: Claude's own verdict on this head stands, unless the substitute is stricter
-eq('sub record: nothing yet', chain.substituteMayRecord({}, HEAD_SHA, 'vicaria'), true);
-eq('sub record: over claude emenda', chain.substituteMayRecord({ recensio: { head: HEAD_SHA, result: 'emenda', by: 'claude' } }, HEAD_SHA, 'vicaria'), false);
-eq('sub record: over claude facta', chain.substituteMayRecord({ recensio: { head: HEAD_SHA, result: 'facta', by: 'claude' } }, HEAD_SHA, 'vicaria'), false);
+const ASKED = { recensio: HEAD_SHA };
+eq('sub record: nothing yet', chain.substituteMayRecord({ asked: ASKED }, HEAD_SHA, 'vicaria'), true);
+eq('sub record: pass not asked on this head', chain.substituteMayRecord({}, HEAD_SHA, 'vicaria'), false);
+eq('sub record: pass asked on an old head', chain.substituteMayRecord({ asked: { recensio: OLD_SHA } }, HEAD_SHA, 'vicaria'), false);
+eq('sub record: unasked change request still counts', chain.substituteMayRecord({}, HEAD_SHA, 'emenda'), true);
+eq('sub record: over claude emenda', chain.substituteMayRecord({ asked: ASKED, recensio: { head: HEAD_SHA, result: 'emenda', by: 'claude' } }, HEAD_SHA, 'vicaria'), false);
+eq('sub record: over claude facta', chain.substituteMayRecord({ asked: ASKED, recensio: { head: HEAD_SHA, result: 'facta', by: 'claude' } }, HEAD_SHA, 'vicaria'), false);
 eq('sub record: stricter change request', chain.substituteMayRecord({ recensio: { head: HEAD_SHA, result: 'facta', by: 'claude' } }, HEAD_SHA, 'emenda'), true);
-eq('sub record: claude on old head', chain.substituteMayRecord({ recensio: { head: OLD_SHA, result: 'emenda', by: 'claude' } }, HEAD_SHA, 'vicaria'), true);
+eq('sub record: claude on old head', chain.substituteMayRecord({ asked: ASKED, recensio: { head: OLD_SHA, result: 'emenda', by: 'claude' } }, HEAD_SHA, 'vicaria'), true);
 
-eq('sub record: pass over a substitute emenda', chain.substituteMayRecord({ recensio: { head: HEAD_SHA, result: 'emenda', by: 'chatgpt-codex-connector[bot]' } }, HEAD_SHA, 'vicaria'), false);
-eq('sub record: pass over a substitute pass', chain.substituteMayRecord({ recensio: { head: HEAD_SHA, result: 'vicaria', by: 'gemini-code-assist[bot]' } }, HEAD_SHA, 'vicaria'), true);
+eq('sub record: pass over a substitute emenda', chain.substituteMayRecord({ asked: ASKED, recensio: { head: HEAD_SHA, result: 'emenda', by: 'chatgpt-codex-connector[bot]' } }, HEAD_SHA, 'vicaria'), false);
+eq('sub record: pass over a substitute pass', chain.substituteMayRecord({ asked: ASKED, recensio: { head: HEAD_SHA, result: 'vicaria', by: 'gemini-code-assist[bot]' } }, HEAD_SHA, 'vicaria'), true);
 
 const subs = chain.DEFAULT_SUBSTITUTES;
 
@@ -79,7 +83,11 @@ eq('verdict sub: person ignored', chain.substituteVerdict([rv('Eaprime1', 'CHANG
 
 // staleBound: result labels the record does not back for this head
 eq('stale: old-head alpha and gate 1', chain.staleBound(['alpha', 'recensio-facta', 'held'], { recensio: { head: OLD_SHA }, judicium: { head: OLD_SHA } }, HEAD_SHA), ['alpha', 'recensio-facta']);
-eq('stale: current head kept', chain.staleBound(['alpha', 'recensio-facta'], { recensio: { head: HEAD_SHA }, judicium: { head: HEAD_SHA } }, HEAD_SHA), []);
+eq('stale: current head kept', chain.staleBound(['alpha', 'recensio-facta'], { recensio: { head: HEAD_SHA, result: 'facta' }, judicium: { head: HEAD_SHA, result: 'alpha' } }, HEAD_SHA), []);
+eq('stale: emenda record does not back alpha', chain.staleBound(['alpha'], { judicium: { head: HEAD_SHA, result: 'emenda' } }, HEAD_SHA), ['alpha']);
+eq('stale: wrong gate-1 label on this head', chain.staleBound(['recensio-facta', 'recensio-emenda'], { recensio: { head: HEAD_SHA, result: 'emenda' } }, HEAD_SHA), ['recensio-facta']);
+eq('stale: substitute label backed', chain.staleBound(['recensio-vicaria'], { recensio: { head: HEAD_SHA, result: 'vicaria' } }, HEAD_SHA), []);
+eq('stale: omega on this head kept', chain.staleBound(['omega'], { omega: { head: HEAD_SHA, result: 'signed' } }, HEAD_SHA), []);
 eq('stale: omega with no record', chain.staleBound(['omega', 'recensio'], {}, HEAD_SHA), ['omega']);
 
 // substitute reviews
@@ -125,6 +133,14 @@ eq('record: state reads back', chain.readState(body).recensio.result, 'facta');
 eq('record: dry run title', body.includes('(dry run)'), true);
 eq('record: old head shown', chain.renderRecord(st, OLD_SHA, false).includes('old head aaaaaaa'), true);
 eq('record: no state', chain.readState('plain text'), {});
+const tricky = { recensio: { head: HEAD_SHA, result: 'facta' }, notes: ['a note with <!-- x {} --> inside'] };
+const trickyBody = chain.renderRecord(tricky, HEAD_SHA, false);
+eq('record: comment delimiters in notes round-trip', chain.readState(trickyBody).notes[0], 'a note with <!-- x {} --> inside');
+eq('record: state line holds no raw -->', trickyBody.split('\n')[1].slice(0, -4).includes('-->'), false);
+const st2 = { name: 'ci/legacy', status: 'in_progress', conclusion: 'pending' };
+eq('status: pending status is pending', chain.statusAsCheck({ context: 'ci/legacy', state: 'pending' }), st2);
+eq('status: failing status blocks alpha', chain.alphaPreconditions({ state: { recensio: { head: HEAD_SHA, result: 'facta' } }, head: HEAD_SHA, draft: false, checks: [chain.statusAsCheck({ context: 'ci/legacy', state: 'failure' })], unresolved: 0 }).ok, false);
+eq('own checks: listed', chain.OWN_CHECKS.includes('chain · judicium'), true);
 const many = {};
 for (let i = 0; i < 20; i += 1) chain.note(many, `n${i}`);
 eq('notes: capped at 12', many.notes.length, 12);
