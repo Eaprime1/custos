@@ -56,6 +56,18 @@ eq('vicaria: commented', chain.vicariaResult('commented'), 'vicaria');
 eq('vicaria: changes requested', chain.vicariaResult('CHANGES_REQUESTED'), 'emenda');
 eq('pre: substitute emenda blocks', chain.alphaPreconditions({ state: { recensio: { head: HEAD_SHA, result: 'emenda' } }, head: HEAD_SHA, draft: false, checks: [], unresolved: 0 }).ok, false);
 
+// substituteMayRecord: Claude's own verdict on this head stands, unless the substitute is stricter
+eq('sub record: nothing yet', chain.substituteMayRecord({}, HEAD_SHA, 'vicaria'), true);
+eq('sub record: over claude emenda', chain.substituteMayRecord({ recensio: { head: HEAD_SHA, result: 'emenda', by: 'claude' } }, HEAD_SHA, 'vicaria'), false);
+eq('sub record: over claude facta', chain.substituteMayRecord({ recensio: { head: HEAD_SHA, result: 'facta', by: 'claude' } }, HEAD_SHA, 'vicaria'), false);
+eq('sub record: stricter change request', chain.substituteMayRecord({ recensio: { head: HEAD_SHA, result: 'facta', by: 'claude' } }, HEAD_SHA, 'emenda'), true);
+eq('sub record: claude on old head', chain.substituteMayRecord({ recensio: { head: OLD_SHA, result: 'emenda', by: 'claude' } }, HEAD_SHA, 'vicaria'), true);
+
+// staleBound: result labels the record does not back for this head
+eq('stale: old-head alpha and gate 1', chain.staleBound(['alpha', 'recensio-facta', 'held'], { recensio: { head: OLD_SHA }, judicium: { head: OLD_SHA } }, HEAD_SHA), ['alpha', 'recensio-facta']);
+eq('stale: current head kept', chain.staleBound(['alpha', 'recensio-facta'], { recensio: { head: HEAD_SHA }, judicium: { head: HEAD_SHA } }, HEAD_SHA), []);
+eq('stale: omega with no record', chain.staleBound(['omega', 'recensio'], {}, HEAD_SHA), ['omega']);
+
 // substitute reviews
 const subs = chain.DEFAULT_SUBSTITUTES;
 eq('sub: copilot on head', chain.isSubstituteReview({ user: { login: 'copilot-pull-request-reviewer[bot]' }, commit_id: HEAD_SHA }, HEAD_SHA, subs), true);

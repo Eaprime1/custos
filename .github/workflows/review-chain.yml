@@ -42,9 +42,9 @@ permissions:
   id-token: write
   actions: read
 
-concurrency:
-  group: review-chain-${{ github.event.pull_request.number }}
-  cancel-in-progress: false
+# Concurrency is per job: the gates queue behind each other, and the head-moved cleanup has its own
+# group, so a queued gate event can never replace a pending cleanup. Every run also reconciles the
+# result labels against the current head when it saves the record.
 
 jobs:
   # ── Gate 1 ──────────────────────────────────────────────────────────────
@@ -54,6 +54,9 @@ jobs:
       github.event_name == 'pull_request' && github.event.action == 'labeled' &&
       github.event.label.name == 'recensio' &&
       github.event.pull_request.head.repo.fork == false
+    concurrency:
+      group: review-chain-gate-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -189,6 +192,9 @@ jobs:
     if: >-
       github.event_name == 'pull_request_review' &&
       github.event.pull_request.head.repo.fork == false
+    concurrency:
+      group: review-chain-gate-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -216,8 +222,8 @@ jobs:
             if (!chain.isSubstituteReview(review, pr.head.sha, allowed)) { core.info('Not a substitute gate-1 review for this head.'); return; }
             const ctx = { github, repo: context.repo, number: pr.number };
             const { rec, state } = await chain.loadState(ctx);
-            if (state.recensio && state.recensio.head === pr.head.sha && state.recensio.result === 'facta') { core.info('Gate 1 already passed by Claude on this head.'); return; }
             const result = chain.vicariaResult(review.state);
+            if (!chain.substituteMayRecord(state, pr.head.sha, result)) { core.info('Claude already gave gate 1 on this head; its verdict stands.'); return; }
             await chain.applyGate1(ctx, state, { head: pr.head.sha, result, by: review.user.login });
             chain.note(state, `Gate 1 by substitute navigo ${review.user.login} (review state: ${review.state}): ${result}. Its open threads must be resolved before Alpha.`);
             await chain.saveState({ ...ctx, rec, state, head: pr.head.sha, dryRun: false });
@@ -229,6 +235,9 @@ jobs:
       github.event_name == 'pull_request' && github.event.action == 'labeled' &&
       github.event.label.name == 'judicium-nostrum' &&
       github.event.pull_request.head.repo.fork == false
+    concurrency:
+      group: review-chain-gate-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -334,6 +343,9 @@ jobs:
       github.event_name == 'pull_request' && github.event.action == 'labeled' &&
       github.event.label.name == 'omega' &&
       github.event.pull_request.head.repo.fork == false
+    concurrency:
+      group: review-chain-gate-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -377,6 +389,9 @@ jobs:
     if: >-
       github.event_name == 'pull_request' && github.event.action == 'synchronize' &&
       github.event.pull_request.head.repo.fork == false
+    concurrency:
+      group: review-chain-head-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

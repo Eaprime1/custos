@@ -88,6 +88,24 @@ function gate1Swap(result) {
 // A substitute navigo's review state as a gate-1 result. A change request is not a pass.
 const vicariaResult = (reviewState) => (String(reviewState).toUpperCase() === 'CHANGES_REQUESTED' ? 'emenda' : 'vicaria');
 
+// May a substitute's review record gate 1 on this head? Not over Claude's own verdict on the same
+// head, unless the substitute is the stricter one (a change request).
+function substituteMayRecord(state, head, result) {
+  if (result === 'emenda') return true;
+  const g1 = state?.recensio;
+  return !(g1?.head === head && g1.by === 'claude');
+}
+
+// Result labels on the PR that the record does not back for this head: each must come off.
+function staleBound(labelNames, state, head) {
+  const onHead = (gate) => state?.[gate]?.head === head;
+  const backing = {
+    [LABELS.recensioDone]: onHead('recensio'), [LABELS.recensioFix]: onHead('recensio'),
+    [LABELS.recensioSub]: onHead('recensio'), [LABELS.alpha]: onHead('judicium'), [LABELS.omega]: onHead('omega'),
+  };
+  return labelNames.filter((n) => n in backing && !backing[n]);
+}
+
 // The result label for a verdict.
 function labelFor(gate, verdict) {
   if (gate === 'recensio') return verdict === 'facta' ? LABELS.recensioDone : LABELS.recensioFix;
@@ -208,6 +226,10 @@ async function loadState(ctx) {
 }
 
 async function saveState({ github, repo, number, rec, state, head, dryRun }) {
+  // Every run reconciles: a result label that the record does not back for the current head comes off,
+  // even if the run that should have cleared it after a push never ran.
+  const ctx = { github, repo, number };
+  for (const name of staleBound(await currentLabels(ctx), state, head)) await removeLabel(ctx, name);
   const body = renderRecord(state, head, dryRun);
   if (rec) await github.rest.issues.updateComment({ ...repo, comment_id: rec.id, body });
   else await github.rest.issues.createComment({ ...repo, issue_number: number, body });
@@ -297,7 +319,7 @@ async function headChecks({ github, repo, head }) {
 
 module.exports = {
   MARK, LABELS, BOUND, DEFAULT_SUBSTITUTES, VERDICTS,
-  liveMode, toInvalidate, parseVerdict, labelFor, isSubstituteReview, mayAskAlpha, gate1Swap, vicariaResult,
+  liveMode, toInvalidate, parseVerdict, labelFor, isSubstituteReview, mayAskAlpha, gate1Swap, vicariaResult, substituteMayRecord, staleBound,
   alphaPreconditions, omegaCheck, readState, renderRecord, note, list, short, stamp,
   loadState, saveState, addLabel, removeLabel, unresolvedThreads, headChecks,
   currentLabels, ensureAllLabels, applyGate1, applyGate2,
