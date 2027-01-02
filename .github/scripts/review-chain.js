@@ -99,6 +99,20 @@ function substituteMayRecord(state, head, result) {
   return g1.by !== 'claude' && g1.result !== 'emenda';
 }
 
+// The gate-1 verdict from every substitute review on this head, read from the API rather than
+// one event, so a review whose event was dropped from the queue still counts. The latest review
+// of each reviewer stands; any change request among them makes the verdict emenda.
+function substituteVerdict(reviews, head, allowed) {
+  const latest = new Map();
+  for (const r of reviews || []) {
+    if (isSubstituteReview(r, head, allowed)) latest.set(String(r.user.login).toLowerCase(), r);
+  }
+  const standing = [...latest.values()];
+  if (!standing.length) return null;
+  const pick = standing.find((r) => vicariaResult(r.state) === 'emenda') || standing[standing.length - 1];
+  return { result: vicariaResult(pick.state), by: pick.user.login, state: pick.state };
+}
+
 // Result labels on the PR that the record does not back for this head: each must come off.
 function staleBound(labelNames, state, head) {
   const onHead = (gate) => state?.[gate]?.head === head;
@@ -297,6 +311,10 @@ async function unresolvedThreads({ github, repo, number }) {
   return count;
 }
 
+async function listReviews({ github, repo, number }) {
+  return github.paginate(github.rest.pulls.listReviews, { ...repo, pull_number: number, per_page: 100 });
+}
+
 // The PR's labels as they are now, not as an event payload saw them.
 async function currentLabels({ github, repo, number }) {
   const labels = await github.paginate(github.rest.issues.listLabelsOnIssue, { ...repo, issue_number: number, per_page: 100 });
@@ -336,8 +354,8 @@ async function headChecks({ github, repo, head }) {
 
 module.exports = {
   MARK, LABELS, BOUND, DEFAULT_SUBSTITUTES, VERDICTS,
-  liveMode, toInvalidate, parseVerdict, labelFor, isSubstituteReview, mayAskAlpha, gate1Swap, vicariaResult, substituteMayRecord, staleBound,
+  liveMode, toInvalidate, parseVerdict, labelFor, isSubstituteReview, mayAskAlpha, gate1Swap, vicariaResult, substituteMayRecord, staleBound, substituteVerdict,
   alphaPreconditions, omegaCheck, readState, renderRecord, note, list, short, stamp,
   loadState, saveState, addLabel, removeLabel, unresolvedThreads, headChecks,
-  currentLabels, ensureAllLabels, applyGate1, applyGate2, currentHead, reconcile,
+  currentLabels, ensureAllLabels, applyGate1, applyGate2, currentHead, reconcile, listReviews,
 };

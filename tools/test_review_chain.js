@@ -66,13 +66,23 @@ eq('sub record: claude on old head', chain.substituteMayRecord({ recensio: { hea
 eq('sub record: pass over a substitute emenda', chain.substituteMayRecord({ recensio: { head: HEAD_SHA, result: 'emenda', by: 'chatgpt-codex-connector[bot]' } }, HEAD_SHA, 'vicaria'), false);
 eq('sub record: pass over a substitute pass', chain.substituteMayRecord({ recensio: { head: HEAD_SHA, result: 'vicaria', by: 'gemini-code-assist[bot]' } }, HEAD_SHA, 'vicaria'), true);
 
+const subs = chain.DEFAULT_SUBSTITUTES;
+
+// substituteVerdict: latest review per substitute on this head; any change request wins
+const rv = (login, state, commit) => ({ user: { login }, state, commit_id: commit || HEAD_SHA });
+eq('verdict sub: none', chain.substituteVerdict([], HEAD_SHA, subs), null);
+eq('verdict sub: one approve', chain.substituteVerdict([rv('gemini-code-assist[bot]', 'APPROVED')], HEAD_SHA, subs).result, 'vicaria');
+eq('verdict sub: codex blocks over later gemini comment', chain.substituteVerdict([rv('chatgpt-codex-connector[bot]', 'CHANGES_REQUESTED'), rv('gemini-code-assist[bot]', 'COMMENTED')], HEAD_SHA, subs).result, 'emenda');
+eq('verdict sub: reviewer later approves', chain.substituteVerdict([rv('chatgpt-codex-connector[bot]', 'CHANGES_REQUESTED'), rv('chatgpt-codex-connector[bot]', 'APPROVED')], HEAD_SHA, subs).result, 'vicaria');
+eq('verdict sub: old head ignored', chain.substituteVerdict([rv('gemini-code-assist[bot]', 'CHANGES_REQUESTED', OLD_SHA)], HEAD_SHA, subs), null);
+eq('verdict sub: person ignored', chain.substituteVerdict([rv('Eaprime1', 'CHANGES_REQUESTED')], HEAD_SHA, subs), null);
+
 // staleBound: result labels the record does not back for this head
 eq('stale: old-head alpha and gate 1', chain.staleBound(['alpha', 'recensio-facta', 'held'], { recensio: { head: OLD_SHA }, judicium: { head: OLD_SHA } }, HEAD_SHA), ['alpha', 'recensio-facta']);
 eq('stale: current head kept', chain.staleBound(['alpha', 'recensio-facta'], { recensio: { head: HEAD_SHA }, judicium: { head: HEAD_SHA } }, HEAD_SHA), []);
 eq('stale: omega with no record', chain.staleBound(['omega', 'recensio'], {}, HEAD_SHA), ['omega']);
 
 // substitute reviews
-const subs = chain.DEFAULT_SUBSTITUTES;
 eq('sub: copilot on head', chain.isSubstituteReview({ user: { login: 'copilot-pull-request-reviewer[bot]' }, commit_id: HEAD_SHA }, HEAD_SHA, subs), true);
 eq('sub: old head', chain.isSubstituteReview({ user: { login: 'gemini-code-assist[bot]' }, commit_id: OLD_SHA }, HEAD_SHA, subs), false);
 eq('sub: no user', chain.isSubstituteReview({ commit_id: HEAD_SHA }, HEAD_SHA, subs), false);

@@ -216,17 +216,21 @@ jobs:
             const p = fs.existsSync('trusted/.github/scripts/review-chain.js')
               ? './trusted/.github/scripts/review-chain.js' : './pr/.github/scripts/review-chain.js';
             const chain = require(p);
+            // Any review event wakes this job; the verdict comes from every review on the current
+            // head (through the API), so a substitute review whose own event was dropped still counts.
             const pr = context.payload.pull_request;
-            const review = context.payload.review;
             const allowed = chain.list(process.env.SUBS, chain.DEFAULT_SUBSTITUTES);
-            if (!chain.isSubstituteReview(review, pr.head.sha, allowed)) { core.info('Not a substitute gate-1 review for this head.'); return; }
             const ctx = { github, repo: context.repo, number: pr.number };
+            const head = await chain.currentHead(ctx);
+            const v = chain.substituteVerdict(await chain.listReviews(ctx), head, allowed);
+            if (!v) { core.info('No substitute gate-1 review on the current head.'); return; }
             const { rec, state } = await chain.loadState(ctx);
-            const result = chain.vicariaResult(review.state);
-            if (!chain.substituteMayRecord(state, pr.head.sha, result)) { core.info('Claude already gave gate 1 on this head; its verdict stands.'); return; }
-            await chain.applyGate1(ctx, state, { head: pr.head.sha, result, by: review.user.login });
-            chain.note(state, `Gate 1 by substitute navigo ${review.user.login} (review state: ${review.state}): ${result}. Its open threads must be resolved before Alpha.`);
-            await chain.saveState({ ...ctx, rec, state, head: pr.head.sha, dryRun: false });
+            const g1 = state.recensio;
+            if (g1 && g1.head === head && g1.result === v.result && g1.by === v.by) { core.info('Already recorded.'); return; }
+            if (!chain.substituteMayRecord(state, head, v.result)) { core.info('A stricter or Claude verdict already stands on this head.'); return; }
+            await chain.applyGate1(ctx, state, { head, result: v.result, by: v.by });
+            chain.note(state, `Gate 1 by substitute navigo ${v.by} (review state: ${v.state}): ${v.result}. Its open threads must be resolved before Alpha.`);
+            await chain.saveState({ ...ctx, rec, state, dryRun: false });
 
   # ── Gate 2 ──────────────────────────────────────────────────────────────
   judicium:
@@ -413,11 +417,13 @@ jobs:
             const pr = context.payload.pull_request;
             const ctx = { github, repo: context.repo, number: pr.number };
             await chain.ensureAllLabels(ctx);
-            const { rec, state } = await chain.loadState(ctx);
+            const { state } = await chain.loadState(ctx);
             // Reconcile against the PR's head as it is now, and keep what the record backs for it.
             const { head, stale } = await chain.reconcile(ctx, state);
-            if (!stale.length && !rec) { core.info('No chain results to clear.'); return; }
-            if (stale.length) chain.note(state, `Head moved to ${chain.short(head)}: cleared ${stale.join(', ')}.`);
-            await chain.saveState({ ...ctx, rec, state, dryRun: false });
+            if (!stale.length) { core.info('No chain results to clear.'); return; }
+            // Reload right before saving, so a gate result written while this job ran is kept.
+            const fresh = await chain.loadState(ctx);
+            chain.note(fresh.state, `Head moved to ${chain.short(head)}: cleared ${stale.join(', ')}.`);
+            await chain.saveState({ ...ctx, rec: fresh.rec, state: fresh.state, dryRun: false });
 
 # ∰🛠️🌿🔒-custos_canon
