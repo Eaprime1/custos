@@ -43,6 +43,9 @@ on:
       - '.github/scripts/seal-cue.js'
       - '.github/scripts/cue-record-calls.js'
       - 'tools/test_seal_cue.js'
+      - '.github/scripts/review-chain.js'
+      - '.github/workflows/review-chain.yml'
+      - 'tools/test_review_chain.js'
 
 permissions:
   contents: read
@@ -82,3 +85,6 @@ jobs:
         run: bash tools/test_observation_log.sh
       - name: Stamp on submit rules
         run: node tools/test_stamp_on_submit.js
+
+      - name: Review chain rules
+        run: node tools/test_review_chain.js

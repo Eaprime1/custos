@@ -29,6 +29,35 @@ labels:
     color: "0e8a16"
     description: "Soft seal (probatio) given: ready for the oversight review"
 
+  # ── Review chain (review-chain.yml, pilot; names proposed for the lexicon) ──
+  - name: recensio
+    color: "1d76db"
+    description: "Ask gate 1: the paid Claude review (or a substitute navigo)"
+
+  - name: recensio-facta
+    color: "0e8a16"
+    description: "Gate 1 passed on this head"
+
+  - name: recensio-emenda
+    color: "d93f0b"
+    description: "Gate 1 found something to fix"
+
+  - name: recensio-vicaria
+    color: "5319e7"
+    description: "Gate 1 done by a substitute navigo on this head"
+
+  - name: judicium-nostrum
+    color: "1d76db"
+    description: "Ask gate 2: the project's own review (Us)"
+
+  - name: alpha
+    color: "0e8a16"
+    description: "Gate 2 passed: the project's go-ahead on this head"
+
+  - name: omega
+    color: "000000"
+    description: "Gate 3: the owner's sign-off (owner only)"
+
   # ── Concordance ────────────────────────────────────────────────────────────
   - name: concordance
     color: "0075ca"

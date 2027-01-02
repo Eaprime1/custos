@@ -1,0 +1,475 @@
+# Custos — Catena Recensionis (the three-gate review chain). PILOT, dry run until live.
+#
+#   Gate 1  Recensio          label `recensio` asks for the paid Claude review. When Claude is
+#                             unavailable or out of usage, a substitute navigo reviews instead
+#                             (Copilot by API when COPILOT_REVIEW_TOKEN exists; Codex or Gemini as
+#                             apps). A pass sets `recensio-facta`; a substitute's review sets
+#                             `recensio-vicaria`; findings set `recensio-emenda`.
+#   Gate 2  Judicium Nostrum  label `judicium-nostrum` asks for the project's own review ("Us").
+#                             The navigo adds it after its own review; the owner may too. It runs
+#                             only when gate 1 passed on this head, checks are green and no thread
+#                             is open. A pass sets `alpha`.
+#   Gate 3  Omega             label `omega`, the owner's sign-off. Anyone else's `omega` is taken
+#                             off. The merge go-ahead stays the owner's: this workflow never merges,
+#                             seals, approves or edits a PR.
+#
+# Every result is bound to one head. Any push takes the result labels off.
+#
+# Live only when the repo variable REVIEW_CHAIN_LIVE is `true` AND the CLAUDE_CODE_OAUTH_TOKEN
+# secret exists. Otherwise it runs dry: it reads labels, checks preconditions, keeps its record
+# comment and clears stale labels, but calls no paid review.
+#
+# Rules run from the BASE branch copy of .github/scripts/review-chain.js (trusted/) when it
+# exists. Only the pilot PR itself, before the script reaches main, falls back to its own copy.
+#
+# Secrets (names only): CLAUDE_CODE_OAUTH_TOKEN (gates 1 and 2), COPILOT_REVIEW_TOKEN (optional,
+# fine-grained token with pull requests: write, for the Copilot fallback).
+# Variables: REVIEW_CHAIN_LIVE, REVIEW_CHAIN_ALPHA_ACTORS, REVIEW_CHAIN_SUBSTITUTES.
+# Design: docs/review-chain.md
+name: Custos — Catena Recensionis
+
+on:
+  pull_request:
+    types: [labeled, synchronize]
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  checks: read
+  statuses: read
+  id-token: write
+  actions: read
+
+# Every job that writes shares one concurrency group per PR with `queue: max`, so label and record
+# writes run one at a time and no pending request is dropped (the default queue keeps only one).
+# Every run also reconciles the result labels against the PR's current head when it saves.
+
+jobs:
+  # ── Gate 1 ──────────────────────────────────────────────────────────────
+  recensio:
+    name: chain · recensio
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'labeled' &&
+      github.event.label.name == 'recensio' &&
+      github.event.pull_request.head.repo.fork == false
+    concurrency:
+      group: review-chain-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          fetch-depth: 1
+
+      - name: Prepare
+        id: prep
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        env:
+          LIVE_VAR: ${{ vars.REVIEW_CHAIN_LIVE }}
+          CLAUDE_SET: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          COPILOT_SET: ${{ secrets.COPILOT_REVIEW_TOKEN != '' }}
+        with:
+          script: |
+            const fs = require('fs');
+            const p = fs.existsSync('trusted/.github/scripts/review-chain.js')
+              ? './trusted/.github/scripts/review-chain.js' : './.github/scripts/review-chain.js';
+            const chain = require(p);
+            const pr = context.payload.pull_request;
+            const ctx = { github, repo: context.repo, number: pr.number };
+            await chain.removeLabel(ctx, chain.LABELS.recensioAsk);
+            const files = await github.paginate(github.rest.pulls.listFiles, { ...context.repo, pull_number: pr.number, per_page: 100 });
+            const selfModified = files.some((f) => f.filename === '.github/workflows/review-chain.yml');
+            const live = chain.liveMode(process.env.LIVE_VAR, process.env.CLAUDE_SET);
+            core.setOutput('live', String(live));
+            core.setOutput('run_claude', String(live && !selfModified));
+            core.setOutput('copilot_set', process.env.COPILOT_SET);
+            core.setOutput('script', p);
+            if (selfModified) core.notice('This PR changes review-chain.yml; the Claude step is skipped (OIDC blocks self-modifying review workflows).');
+
+      - name: Claude review (gate 1)
+        id: claude
+        if: ${{ steps.prep.outputs.run_claude == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 15
+        # v1 tag pointed to v1.0.140 when pinned (same commit as claude-code-review.yml)
+        uses: anthropics/claude-code-action@fbda2eb1bdc90d319b8d853f5deb53bca199a7c1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: '*'
+          prompt: |
+            You are gate 1 (Recensio) of the custos review chain: the paid review.
+            This run is for pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}.
+            Name them in every gh call, for example: gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --comments
+            Read the PR, its description and the "Review packet" comment if there is one.
+            Files under valuation/ and vault/ are custody artifacts: never suggest edits to them.
+            Look for: broken YAML, shell, JS or workflow syntax; links and paths that do not
+            resolve; contradictions between documents; duplication or merge artifacts; claims
+            in the PR body that the diff does not support.
+            Post inline comments only where action is genuinely needed.
+            Then return the verdict: "facta" when nothing blocks, "emenda" when something must
+            be fixed first, with each blocking item as one plain sentence.
+          claude_args: >-
+            --allowed-tools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["facta","emenda"]},"summary":{"type":"string"},"blocking":{"type":"array","items":{"type":"string"}}},"required":["verdict","summary","blocking"]}'
+
+      - name: Record the verdict
+        id: decide
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        env:
+          SCRIPT: ${{ steps.prep.outputs.script }}
+          LIVE: ${{ steps.prep.outputs.live }}
+          RAN: ${{ steps.prep.outputs.run_claude }}
+          OUTCOME: ${{ steps.claude.outcome }}
+          STRUCTURED: ${{ steps.claude.outputs.structured_output }}
+        with:
+          script: |
+            const chain = require(process.env.SCRIPT);
+            const pr = context.payload.pull_request;
+            const head = pr.head.sha;
+            const ctx = { github, repo: context.repo, number: pr.number };
+            const { rec, state } = await chain.loadState(ctx);
+            const dryRun = process.env.LIVE !== 'true';
+            const asker = context.payload.sender.login;
+            // A substitute's pass counts only on a head where gate 1 was asked.
+            state.asked = { ...(state.asked || {}), recensio: head };
+            let fallback = false;
+            if (dryRun) {
+              chain.note(state, `Gate 1 asked by ${asker}. Dry run: no paid review called (REVIEW_CHAIN_LIVE or the token is not set).`);
+            } else if (process.env.RAN !== 'true') {
+              chain.note(state, 'Gate 1 skipped: this PR changes the chain workflow itself. Ask a substitute navigo.');
+              fallback = true;
+            } else {
+              const v = chain.parseVerdict(process.env.STRUCTURED, 'recensio');
+              if (process.env.OUTCOME === 'success' && v) {
+                if (await chain.applyGate1(ctx, state, { head, result: v.verdict, by: 'claude' })) {
+                  const more = v.blocking.length ? ` Blocking: ${v.blocking.join(' | ')}` : '';
+                  chain.note(state, `Gate 1 (Claude): ${v.verdict}. ${v.summary}${more}`);
+                }
+              } else {
+                fallback = true;
+                chain.note(state, `Gate 1: the Claude review did not finish (${process.env.OUTCOME || 'no outcome'}). Usage or token may be out; falling back to a substitute navigo.`);
+              }
+            }
+            await chain.saveState({ ...ctx, rec, state, head, dryRun });
+            core.setOutput('fallback', String(fallback));
+
+      - name: Substitute navigo — request Copilot review
+        id: copilot
+        if: ${{ steps.decide.outputs.fallback == 'true' && steps.prep.outputs.copilot_set == 'true' }}
+        continue-on-error: true
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        with:
+          github-token: ${{ secrets.COPILOT_REVIEW_TOKEN }}
+          script: |
+            await github.request('POST /repos/{owner}/{repo}/pulls/{pull_number}/copilot-code-review', {
+              ...context.repo, pull_number: context.payload.pull_request.number,
+            });
+
+      - name: Note the fallback
+        if: ${{ steps.decide.outputs.fallback == 'true' }}
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        env:
+          SCRIPT: ${{ steps.prep.outputs.script }}
+          COPILOT: ${{ steps.copilot.outcome }}
+        with:
+          script: |
+            const chain = require(process.env.SCRIPT);
+            const pr = context.payload.pull_request;
+            const ctx = { github, repo: context.repo, number: pr.number };
+            const { rec, state } = await chain.loadState(ctx);
+            const c = process.env.COPILOT;
+            const msg = c === 'success'
+              ? 'Copilot review requested; its submitted review will set recensio-vicaria.'
+              : `Copilot not requested (${c || 'no COPILOT_REVIEW_TOKEN'}). Another navigo can review: comment "@codex review", or use Gemini Code Assist. A listed navigo's submitted review sets recensio-vicaria.`;
+            chain.note(state, msg);
+            await chain.saveState({ ...ctx, rec, state, head: pr.head.sha, dryRun: false });
+
+  # ── Gate 1, substitute navigo ───────────────────────────────────────────
+  vicaria:
+    name: chain · vicaria
+    if: >-
+      github.event_name == 'pull_request_review' &&
+      github.event.pull_request.head.repo.fork == false
+    concurrency:
+      group: review-chain-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          fetch-depth: 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: pr
+          fetch-depth: 1
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        env:
+          SUBS: ${{ vars.REVIEW_CHAIN_SUBSTITUTES }}
+          LIVE_VAR: ${{ vars.REVIEW_CHAIN_LIVE }}
+          CLAUDE_SET: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        with:
+          script: |
+            const fs = require('fs');
+            const p = fs.existsSync('trusted/.github/scripts/review-chain.js')
+              ? './trusted/.github/scripts/review-chain.js' : './pr/.github/scripts/review-chain.js';
+            const chain = require(p);
+            // Any review event wakes this job; the verdict comes from every review on the current
+            // head (through the API), so a substitute review whose own event was dropped still counts.
+            const pr = context.payload.pull_request;
+            const allowed = chain.list(process.env.SUBS, chain.DEFAULT_SUBSTITUTES);
+            const ctx = { github, repo: context.repo, number: pr.number };
+            const head = await chain.currentHead(ctx);
+            const v = chain.substituteVerdict(await chain.listReviews(ctx), head, allowed);
+            if (!v) { core.info('No substitute gate-1 review on the current head.'); return; }
+            const { rec, state } = await chain.loadState(ctx);
+            const g1 = state.recensio;
+            if (g1 && g1.head === head && g1.result === v.result && g1.by === v.by) { core.info('Already recorded.'); return; }
+            if (!chain.substituteMayRecord(state, head, v.result)) { core.info('Gate 1 was not asked on this head, or a stricter or Claude verdict already stands.'); return; }
+            const seen = `${head}:${v.by}:${v.result}`;
+            if (state.vicariaSeen === seen) { core.info('Already noted.'); return; }
+            state.vicariaSeen = seen;
+            const live = chain.liveMode(process.env.LIVE_VAR, process.env.CLAUDE_SET);
+            if (!live) {
+              chain.note(state, `Substitute navigo ${v.by} reviewed (${v.state}). Dry run: gate 1 would record ${v.result}; no label set.`);
+            } else if (await chain.applyGate1(ctx, state, { head, result: v.result, by: v.by })) {
+              chain.note(state, `Gate 1 by substitute navigo ${v.by} (review state: ${v.state}): ${v.result}. Its open threads must be resolved before Alpha.`);
+            }
+            await chain.saveState({ ...ctx, rec, state, dryRun: !live });
+
+  # ── Gate 2 ──────────────────────────────────────────────────────────────
+  judicium:
+    name: chain · judicium
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'labeled' &&
+      github.event.label.name == 'judicium-nostrum' &&
+      github.event.pull_request.head.repo.fork == false
+    concurrency:
+      group: review-chain-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          fetch-depth: 1
+
+      - name: Check who asked and what gate 2 needs
+        id: prep
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        env:
+          LIVE_VAR: ${{ vars.REVIEW_CHAIN_LIVE }}
+          CLAUDE_SET: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          ACTORS: ${{ vars.REVIEW_CHAIN_ALPHA_ACTORS }}
+        with:
+          script: |
+            const fs = require('fs');
+            const p = fs.existsSync('trusted/.github/scripts/review-chain.js')
+              ? './trusted/.github/scripts/review-chain.js' : './.github/scripts/review-chain.js';
+            const chain = require(p);
+            core.setOutput('script', p);
+            const pr = context.payload.pull_request;
+            const head = pr.head.sha;
+            const ctx = { github, repo: context.repo, number: pr.number };
+            await chain.removeLabel(ctx, chain.LABELS.alphaAsk);
+            const { rec, state } = await chain.loadState(ctx);
+            const live = chain.liveMode(process.env.LIVE_VAR, process.env.CLAUDE_SET);
+            const sender = context.payload.sender.login;
+            const actors = chain.list(process.env.ACTORS, ['claude[bot]']);
+            const files = await github.paginate(github.rest.pulls.listFiles, { ...context.repo, pull_number: pr.number, per_page: 100 });
+            const selfModified = files.some((f) => f.filename === '.github/workflows/review-chain.yml');
+            let go = false;
+            if (!chain.mayAskAlpha(sender, context.repo.owner, actors)) {
+              chain.note(state, `Gate 2 asked by ${sender}, who is not the owner or a listed navigo. Not run.`);
+            } else {
+              const checks = await chain.headChecks({ ...ctx, head });
+              const unresolved = await chain.unresolvedThreads(ctx);
+              const pre = chain.alphaPreconditions({ state, head, draft: pr.draft, checks, unresolved, ownChecks: chain.OWN_CHECKS });
+              if (!pre.ok) chain.note(state, `Gate 2 asked by ${sender}, not run yet: ${pre.reasons.join('; ')}.`);
+              else if (!live) chain.note(state, `Gate 2 asked by ${sender}. Preconditions met. Dry run: no paid review called.`);
+              else if (selfModified) chain.note(state, 'Gate 2 not run: this PR changes the chain workflow itself, and OIDC blocks the paid step. The project review is the owner\'s by hand on this PR.');
+              else go = true;
+            }
+            await chain.saveState({ ...ctx, rec, state, head, dryRun: !live });
+            core.setOutput('go', String(go));
+
+      - name: The project's review (gate 2)
+        id: claude
+        if: ${{ steps.prep.outputs.go == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 18
+        uses: anthropics/claude-code-action@fbda2eb1bdc90d319b8d853f5deb53bca199a7c1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: '*'
+          prompt: |
+            You are gate 2 of the custos review chain: Judicium Nostrum, the project's own review.
+            This run is for pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}.
+            Name them in every gh call, for example: gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --comments
+            You speak for the project as a whole (cuncti), not for one contributor.
+            Gate 1 has already passed on this head. Do not repeat it.
+            Read the whole PR and its comments, the gate-1 review and any substitute navigo's
+            review, CLAUDE.md, docs/latin-workflow-v2.md, and the docs the PR touches.
+            Ask: does this change fit the project as it stands? Does it keep its own promises
+            (the PR body, the template sections, the witness record)? Does it contradict a
+            ruling the owner has made? Is every finding from gate 1 fixed or carried forward
+            by name? Would merging it leave anything the owner would be surprised by?
+            Change nothing. Post nothing. Do not approve, merge or seal.
+            Return "alpha" when the project can go ahead, "emenda" when something must be
+            fixed first, or "judicium" when the owner must rule before anyone can go on.
+          claude_args: >-
+            --allowed-tools "Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["alpha","emenda","judicium"]},"summary":{"type":"string"},"blocking":{"type":"array","items":{"type":"string"}}},"required":["verdict","summary","blocking"]}'
+
+      - name: Record Alpha or the reasons
+        if: ${{ steps.prep.outputs.go == 'true' }}
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        env:
+          SCRIPT: ${{ steps.prep.outputs.script }}
+          OUTCOME: ${{ steps.claude.outcome }}
+          STRUCTURED: ${{ steps.claude.outputs.structured_output }}
+        with:
+          script: |
+            const chain = require(process.env.SCRIPT);
+            const pr = context.payload.pull_request;
+            const head = pr.head.sha;
+            const ctx = { github, repo: context.repo, number: pr.number };
+            const { rec, state } = await chain.loadState(ctx);
+            const v = chain.parseVerdict(process.env.STRUCTURED, 'judicium');
+            if (process.env.OUTCOME === 'success' && v) {
+              let result = v.verdict;
+              let why = '';
+              if (result === 'alpha') {
+                // Threads or checks can change while the review runs: look again before Alpha.
+                const { data: now } = await github.rest.pulls.get({ ...context.repo, pull_number: pr.number });
+                const checks = await chain.headChecks({ ...ctx, head });
+                const unresolved = await chain.unresolvedThreads(ctx);
+                const pre = chain.alphaPreconditions({ state, head, draft: now.draft, checks, unresolved, ownChecks: chain.OWN_CHECKS });
+                if (!pre.ok) { result = 'withheld'; why = ` Alpha withheld: ${pre.reasons.join('; ')}.`; }
+              }
+              const label = await chain.applyGate2(ctx, state, { head, result, by: 'claude (project)' });
+              if (label !== false) {
+                const more = v.blocking.length ? ` Blocking: ${v.blocking.join(' | ')}` : '';
+                chain.note(state, `Gate 2: ${v.verdict}. ${v.summary}${more}${why}${label ? ' Handed to the owner for Omega.' : ''}`);
+              }
+            } else {
+              if (state.judicium?.head === head) {
+                delete state.judicium;
+                await chain.removeLabel(ctx, chain.LABELS.alpha);
+                chain.note(state, 'Alpha withdrawn: the requested project re-review did not finish.');
+              }
+              chain.note(state, `Gate 2 did not finish (${process.env.OUTCOME || 'no outcome'}). Usage or token may be out. A navigo can post its own project review; Alpha then waits for the owner.`);
+            }
+            await chain.saveState({ ...ctx, rec, state, head, dryRun: false });
+
+  # ── Gate 3 ──────────────────────────────────────────────────────────────
+  omega:
+    name: chain · omega
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'labeled' &&
+      github.event.label.name == 'omega' &&
+      github.event.pull_request.head.repo.fork == false
+    concurrency:
+      group: review-chain-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          fetch-depth: 1
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        env:
+          LIVE_VAR: ${{ vars.REVIEW_CHAIN_LIVE }}
+          CLAUDE_SET: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        with:
+          script: |
+            const fs = require('fs');
+            const p = fs.existsSync('trusted/.github/scripts/review-chain.js')
+              ? './trusted/.github/scripts/review-chain.js' : './.github/scripts/review-chain.js';
+            const chain = require(p);
+            const pr = context.payload.pull_request;
+            const head = pr.head.sha;
+            const ctx = { github, repo: context.repo, number: pr.number };
+            const { rec, state } = await chain.loadState(ctx);
+            const sender = context.payload.sender.login;
+            const o = chain.omegaCheck({ sender, owner: context.repo.owner, state, head });
+            if (!o.keep) {
+              await chain.removeLabel(ctx, chain.LABELS.omega);
+              chain.note(state, `omega added by ${sender} and taken off: ${o.note}.`);
+            } else if (await chain.currentHead(ctx) !== head) {
+              await chain.removeLabel(ctx, chain.LABELS.omega);
+              chain.note(state, `omega for ${chain.short(head)} taken off: the head moved before it was recorded. Give it again on the new head.`);
+            } else {
+              state.omega = { head, result: o.withAlpha ? 'signed' : 'signed (no Alpha)', by: sender, at: chain.stamp() };
+              chain.note(state, `Omega: ${o.note}. The merge is the owner's.`);
+            }
+            const live = chain.liveMode(process.env.LIVE_VAR, process.env.CLAUDE_SET);
+            await chain.saveState({ ...ctx, rec, state, head, dryRun: !live });
+
+  # ── A new head clears the results ───────────────────────────────────────
+  head-moved:
+    name: chain · head moved
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'synchronize' &&
+      github.event.pull_request.head.repo.fork == false
+    concurrency:
+      group: review-chain-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          fetch-depth: 1
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        with:
+          script: |
+            const fs = require('fs');
+            const p = fs.existsSync('trusted/.github/scripts/review-chain.js')
+              ? './trusted/.github/scripts/review-chain.js' : './.github/scripts/review-chain.js';
+            const chain = require(p);
+            const pr = context.payload.pull_request;
+            const ctx = { github, repo: context.repo, number: pr.number };
+            await chain.ensureAllLabels(ctx);
+            const { state } = await chain.loadState(ctx);
+            // Reconcile against the PR's head as it is now, and keep what the record backs for it.
+            const { head, stale } = await chain.reconcile(ctx, state);
+            if (!stale.length) { core.info('No chain results to clear.'); return; }
+            // Reload right before saving; with the shared queue no gate writes while this job runs.
+            const fresh = await chain.loadState(ctx);
+            chain.note(fresh.state, `Head moved to ${chain.short(head)}: cleared ${stale.join(', ')}.`);
+            await chain.saveState({ ...ctx, rec: fresh.rec, state: fresh.state, dryRun: false });
+
+# ∰🛠️🌿🔒-custos_canon
