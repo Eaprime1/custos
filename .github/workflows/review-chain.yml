@@ -108,6 +108,8 @@ jobs:
           allowed_bots: '*'
           prompt: |
             You are gate 1 (Recensio) of the custos review chain: the paid review.
+            This run is for pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}.
+            Name them in every gh call, for example: gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --comments
             Read the PR, its description and the "Review packet" comment if there is one.
             Files under valuation/ and vault/ are custody artifacts: never suggest edits to them.
             Look for: broken YAML, shell, JS or workflow syntax; links and paths that do not
@@ -321,6 +323,8 @@ jobs:
           allowed_bots: '*'
           prompt: |
             You are gate 2 of the custos review chain: Judicium Nostrum, the project's own review.
+            This run is for pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}.
+            Name them in every gh call, for example: gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --comments
             You speak for the project as a whole (cuncti), not for one contributor.
             Gate 1 has already passed on this head. Do not repeat it.
             Read the whole PR and its comments, the gate-1 review and any substitute navigo's

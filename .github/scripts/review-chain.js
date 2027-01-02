@@ -141,10 +141,13 @@ function labelFor(gate, verdict) {
 }
 
 // Is this submitted review a substitute navigo's gate 1 for the current head?
+// Dismissed and pending reviews do not stand, so they never count as a gate 1.
+const STANDING_REVIEW = ['APPROVED', 'CHANGES_REQUESTED', 'COMMENTED'];
+
 function isSubstituteReview(review, head, allowed) {
   const login = review?.user?.login;
   if (!login || !allowed.some((a) => same(a, login))) return false;
-  return review.commit_id === head;
+  return review.commit_id === head && STANDING_REVIEW.includes(String(review.state).toUpperCase());
 }
 
 // May this sender ask for gate 2? The owner, or a listed navigo actor.

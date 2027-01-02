@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `test_seal_cue.js` (53 rows: the seal forms and the calls the cue record logs)
   - `test_final_oversight.js` (60 checks, needs Node)
   - `test_probatio_label.js` (22 rows, needs Node)
-  - `test_review_chain.js` (81 rows, needs Node: the three-gate review chain pilot)
+  - `test_review_chain.js` (84 rows, needs Node: the three-gate review chain pilot)
   - `test_stamp_on_submit.js` (22 checks, needs Node)
   - `test_file_review.js` (30 rows, needs Node)
   - `test_seal_observation.sh` (13 rows, needs Node, Python 3 and PyYAML)

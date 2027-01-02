@@ -91,11 +91,11 @@ eq('stale: omega on this head kept', chain.staleBound(['omega'], { omega: { head
 eq('stale: omega with no record', chain.staleBound(['omega', 'recensio'], {}, HEAD_SHA), ['omega']);
 
 // substitute reviews
-eq('sub: copilot on head', chain.isSubstituteReview({ user: { login: 'copilot-pull-request-reviewer[bot]' }, commit_id: HEAD_SHA }, HEAD_SHA, subs), true);
+eq('sub: copilot on head', chain.isSubstituteReview({ user: { login: 'copilot-pull-request-reviewer[bot]' }, commit_id: HEAD_SHA, state: 'COMMENTED' }, HEAD_SHA, subs), true);
 eq('sub: old head', chain.isSubstituteReview({ user: { login: 'gemini-code-assist[bot]' }, commit_id: OLD_SHA }, HEAD_SHA, subs), false);
 eq('sub: no user', chain.isSubstituteReview({ commit_id: HEAD_SHA }, HEAD_SHA, subs), false);
 eq('sub: a person is not a substitute', chain.isSubstituteReview({ user: { login: 'someone' }, commit_id: HEAD_SHA }, HEAD_SHA, subs), false);
-eq('sub: list from variable', chain.isSubstituteReview({ user: { login: 'X' }, commit_id: HEAD_SHA }, HEAD_SHA, chain.list('x, y', subs)), true);
+eq('sub: list from variable', chain.isSubstituteReview({ user: { login: 'X' }, commit_id: HEAD_SHA, state: 'APPROVED' }, HEAD_SHA, chain.list('x, y', subs)), true);
 
 // who may ask for gate 2
 eq('alpha ask: owner', chain.mayAskAlpha('Eaprime1', 'Eaprime1', ['claude[bot]']), true);
@@ -133,6 +133,10 @@ eq('record: state reads back', chain.readState(body).recensio.result, 'facta');
 eq('record: dry run title', body.includes('(dry run)'), true);
 eq('record: old head shown', chain.renderRecord(st, OLD_SHA, false).includes('old head aaaaaaa'), true);
 eq('record: no state', chain.readState('plain text'), {});
+const dismissed = { user: { login: 'gemini-code-assist[bot]' }, commit_id: HEAD_SHA, state: 'DISMISSED' };
+eq('sub: dismissed review does not stand', chain.isSubstituteReview(dismissed, HEAD_SHA, chain.DEFAULT_SUBSTITUTES), false);
+eq('sub: dismissed review gives no verdict', chain.substituteVerdict([dismissed], HEAD_SHA, chain.DEFAULT_SUBSTITUTES), null);
+eq('sub: commented review stands', chain.isSubstituteReview({ ...dismissed, state: 'COMMENTED' }, HEAD_SHA, chain.DEFAULT_SUBSTITUTES), true);
 const tricky = { recensio: { head: HEAD_SHA, result: 'facta' }, notes: ['a note with <!-- x {} --> inside'] };
 const trickyBody = chain.renderRecord(tricky, HEAD_SHA, false);
 eq('record: comment delimiters in notes round-trip', chain.readState(trickyBody).notes[0], 'a note with <!-- x {} --> inside');
