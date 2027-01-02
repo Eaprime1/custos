@@ -74,6 +74,20 @@ function parseVerdict(raw, gate) {
   return { verdict, summary: String(v.summary || '').slice(0, 1500), blocking };
 }
 
+const GATE1_RESULTS = { facta: LABELS.recensioDone, emenda: LABELS.recensioFix, vicaria: LABELS.recensioSub };
+
+// The labels to add and take off when gate 1 ends with this result. Only one gate-1 result stands
+// at a time, and a gate 1 that now fails also takes Alpha away.
+function gate1Swap(result) {
+  const add = GATE1_RESULTS[result];
+  const remove = Object.values(GATE1_RESULTS).filter((l) => l !== add);
+  if (result === 'emenda') remove.push(LABELS.alpha);
+  return { add, remove };
+}
+
+// A substitute navigo's review state as a gate-1 result. A change request is not a pass.
+const vicariaResult = (reviewState) => (String(reviewState).toUpperCase() === 'CHANGES_REQUESTED' ? 'emenda' : 'vicaria');
+
 // The result label for a verdict.
 function labelFor(gate, verdict) {
   if (gate === 'recensio') return verdict === 'facta' ? LABELS.recensioDone : LABELS.recensioFix;
@@ -228,11 +242,52 @@ async function removeLabel(ctx, name) {
   }
 }
 
+const THREADS_Q = `query($o:String!,$r:String!,$n:Int!,$c:String){repository(owner:$o,name:$r){pullRequest(number:$n){
+  reviewThreads(first:100, after:$c){nodes{isResolved} pageInfo{hasNextPage endCursor}}}}}`;
+
+// Counts unresolved review threads across every page.
 async function unresolvedThreads({ github, repo, number }) {
-  const q = `query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){
-    reviewThreads(first:100){nodes{isResolved}}}}}`;
-  const d = await github.graphql(q, { o: repo.owner, r: repo.repo, n: number });
-  return d.repository.pullRequest.reviewThreads.nodes.filter((t) => !t.isResolved).length;
+  let count = 0;
+  let cursor = null;
+  do {
+    const d = await github.graphql(THREADS_Q, { o: repo.owner, r: repo.repo, n: number, c: cursor });
+    const threads = d.repository.pullRequest.reviewThreads;
+    count += threads.nodes.filter((t) => !t.isResolved).length;
+    cursor = threads.pageInfo.hasNextPage ? threads.pageInfo.endCursor : null;
+  } while (cursor);
+  return count;
+}
+
+// The PR's labels as they are now, not as an event payload saw them.
+async function currentLabels({ github, repo, number }) {
+  const labels = await github.paginate(github.rest.issues.listLabelsOnIssue, { ...repo, issue_number: number, per_page: 100 });
+  return labels.map((l) => l.name);
+}
+
+// Creates any of the seven chain labels that the repo lacks, so the ask labels can be picked in the UI.
+async function ensureAllLabels(ctx) {
+  for (const name of Object.values(LABELS)) await ensureLabel(ctx, name);
+}
+
+// Records gate 1 and leaves exactly one gate-1 result label. A failing gate 1 revokes Alpha.
+async function applyGate1(ctx, state, { head, result, by }) {
+  state.recensio = { head, result, by, at: stamp() };
+  const swap = gate1Swap(result);
+  for (const name of swap.remove) await removeLabel(ctx, name);
+  await addLabel(ctx, swap.add);
+  if (result === 'emenda' && state.judicium) {
+    delete state.judicium;
+    note(state, 'Alpha withdrawn: gate 1 no longer passes.');
+  }
+}
+
+// Records gate 2. Alpha stands only while the latest project review passes. Returns the label set, or null.
+async function applyGate2(ctx, state, { head, result, by }) {
+  state.judicium = { head, result, by, at: stamp() };
+  const label = labelFor('judicium', result);
+  if (label) await addLabel(ctx, label);
+  else await removeLabel(ctx, LABELS.alpha);
+  return label;
 }
 
 async function headChecks({ github, repo, head }) {
@@ -242,7 +297,8 @@ async function headChecks({ github, repo, head }) {
 
 module.exports = {
   MARK, LABELS, BOUND, DEFAULT_SUBSTITUTES, VERDICTS,
-  liveMode, toInvalidate, parseVerdict, labelFor, isSubstituteReview, mayAskAlpha,
+  liveMode, toInvalidate, parseVerdict, labelFor, isSubstituteReview, mayAskAlpha, gate1Swap, vicariaResult,
   alphaPreconditions, omegaCheck, readState, renderRecord, note, list, short, stamp,
   loadState, saveState, addLabel, removeLabel, unresolvedThreads, headChecks,
+  currentLabels, ensureAllLabels, applyGate1, applyGate2,
 };

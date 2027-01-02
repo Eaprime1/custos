@@ -47,6 +47,8 @@ A submitted review from a listed substitute (`REVIEW_CHAIN_SUBSTITUTES`, default
 
 - Rules come from the base branch copy of the script. A PR can still change the workflow file itself, which is why Omega stays a person's act.
 - Labels set by the workflow's own token start no new runs, so gate 2 never starts by itself: someone asks for it.
+- The ask labels (`recensio`, `judicium-nostrum`, `omega`) must exist before they can be picked in GitHub's label menu. The chain creates all seven on the first push to any PR once the workflow is on main; in custos the labels file does the same.
+- A substitute's change request counts as `recensio-emenda`, not a pass. Only one gate-1 result label stands at a time, a failing gate 1 withdraws Alpha, and a later project review that does not pass takes `alpha` off.
 - The pilot does not yet make `alpha` or `omega` a required check, and `finalize-pr.yml` does not read them. That is a later step for the owner to rule on.
 
 ---

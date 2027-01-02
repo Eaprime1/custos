@@ -141,8 +141,7 @@ jobs:
             } else {
               const v = chain.parseVerdict(process.env.STRUCTURED, 'recensio');
               if (process.env.OUTCOME === 'success' && v) {
-                state.recensio = { head, result: v.verdict, by: 'claude', at: chain.stamp() };
-                await chain.addLabel(ctx, chain.labelFor('recensio', v.verdict));
+                await chain.applyGate1(ctx, state, { head, result: v.verdict, by: 'claude' });
                 const more = v.blocking.length ? ` Blocking: ${v.blocking.join(' | ')}` : '';
                 chain.note(state, `Gate 1 (Claude): ${v.verdict}. ${v.summary}${more}`);
               } else {
@@ -218,9 +217,9 @@ jobs:
             const ctx = { github, repo: context.repo, number: pr.number };
             const { rec, state } = await chain.loadState(ctx);
             if (state.recensio && state.recensio.head === pr.head.sha && state.recensio.result === 'facta') { core.info('Gate 1 already passed by Claude on this head.'); return; }
-            state.recensio = { head: pr.head.sha, result: 'vicaria', by: review.user.login, at: chain.stamp() };
-            await chain.addLabel(ctx, chain.LABELS.recensioSub);
-            chain.note(state, `Gate 1 by substitute navigo ${review.user.login} (review state: ${review.state}). Read its comments before asking for Alpha.`);
+            const result = chain.vicariaResult(review.state);
+            await chain.applyGate1(ctx, state, { head: pr.head.sha, result, by: review.user.login });
+            chain.note(state, `Gate 1 by substitute navigo ${review.user.login} (review state: ${review.state}): ${result}. Its open threads must be resolved before Alpha.`);
             await chain.saveState({ ...ctx, rec, state, head: pr.head.sha, dryRun: false });
 
   # ── Gate 2 ──────────────────────────────────────────────────────────────
@@ -320,9 +319,7 @@ jobs:
             const { rec, state } = await chain.loadState(ctx);
             const v = chain.parseVerdict(process.env.STRUCTURED, 'judicium');
             if (process.env.OUTCOME === 'success' && v) {
-              state.judicium = { head, result: v.verdict, by: 'claude (project)', at: chain.stamp() };
-              const label = chain.labelFor('judicium', v.verdict);
-              if (label) await chain.addLabel(ctx, label);
+              const label = await chain.applyGate2(ctx, state, { head, result: v.verdict, by: 'claude (project)' });
               const more = v.blocking.length ? ` Blocking: ${v.blocking.join(' | ')}` : '';
               chain.note(state, `Gate 2: ${v.verdict}. ${v.summary}${more}${label ? ' Handed to the owner for Omega.' : ''}`);
             } else {
@@ -399,8 +396,9 @@ jobs:
               ? './trusted/.github/scripts/review-chain.js' : './.github/scripts/review-chain.js';
             const chain = require(p);
             const pr = context.payload.pull_request;
-            const stale = chain.toInvalidate(pr.labels.map((l) => l.name));
             const ctx = { github, repo: context.repo, number: pr.number };
+            await chain.ensureAllLabels(ctx);
+            const stale = chain.toInvalidate(await chain.currentLabels(ctx));
             const { rec, state } = await chain.loadState(ctx);
             if (!stale.length && !rec) { core.info('No chain results to clear.'); return; }
             for (const name of stale) await chain.removeLabel(ctx, name);

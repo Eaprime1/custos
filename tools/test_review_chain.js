@@ -45,6 +45,17 @@ eq('label: emenda', chain.labelFor('recensio', 'emenda'), 'recensio-emenda');
 eq('label: alpha', chain.labelFor('judicium', 'alpha'), 'alpha');
 eq('label: judicium sets none', chain.labelFor('judicium', 'judicium'), null);
 
+// gate1Swap: one gate-1 result at a time; a failing gate 1 revokes Alpha
+eq('swap: facta', chain.gate1Swap('facta'), { add: 'recensio-facta', remove: ['recensio-emenda', 'recensio-vicaria'] });
+eq('swap: vicaria', chain.gate1Swap('vicaria'), { add: 'recensio-vicaria', remove: ['recensio-facta', 'recensio-emenda'] });
+eq('swap: emenda revokes alpha', chain.gate1Swap('emenda'), { add: 'recensio-emenda', remove: ['recensio-facta', 'recensio-vicaria', 'alpha'] });
+
+// vicariaResult: a change request is not a pass
+eq('vicaria: approved', chain.vicariaResult('APPROVED'), 'vicaria');
+eq('vicaria: commented', chain.vicariaResult('commented'), 'vicaria');
+eq('vicaria: changes requested', chain.vicariaResult('CHANGES_REQUESTED'), 'emenda');
+eq('pre: substitute emenda blocks', chain.alphaPreconditions({ state: { recensio: { head: HEAD_SHA, result: 'emenda' } }, head: HEAD_SHA, draft: false, checks: [], unresolved: 0 }).ok, false);
+
 // substitute reviews
 const subs = chain.DEFAULT_SUBSTITUTES;
 eq('sub: copilot on head', chain.isSubstituteReview({ user: { login: 'copilot-pull-request-reviewer[bot]' }, commit_id: HEAD_SHA }, HEAD_SHA, subs), true);
