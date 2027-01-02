@@ -82,7 +82,10 @@ Workarounds:
 
 ### `prima.yaml` — Central Manifest
 
-The single source of truth for the concept. It declares concept name/slug/version, runtime requirements, and references every component by path. If another file disagrees with it, raise the mismatch with the Shepherd instead of changing either file on your own. `concept.slug` must stay in sync with `unexusi/connect.yaml concept.slug`.
+The single source of truth for the concept, unless the Shepherd names an exception.
+It declares concept name/slug/version, runtime requirements, and references every component by path.
+If another file disagrees with it, raise the mismatch with the Shepherd instead of changing either file on your own.
+`concept.slug` must stay in sync with `unexusi/connect.yaml concept.slug`.
 
 ### Quests (`quests/`)
 
@@ -90,8 +93,8 @@ Tasks in role-playing game (RPG) style, organized into **arcs** (folders of 3–
 
 - YAML front matter: `id`, `title`, `arc`, `sequence`, `xp`, `difficulty`, `estimated_time`, `requires`, `unlocks`, `tags`
 - Sections: Lore, Objective, Tasks, Completion Check, Reward, Hints
-- File naming: `quests/<arc>/<NNN>-slug.md`, where `NNN` is the zero-padded sequence number within the arc (`001`, `002`, ...)
-- Every Completion Check must be a deterministic bash command. If one can't be written for a quest, ask the Shepherd before writing the quest.
+- File naming: each quest carries a zero-padded three-digit sequence number (NNN) within its arc (`001`, `002`, ...), so the path is `quests/<arc>/<NNN>-slug.md`
+- Every Completion Check must be a deterministic bash command, unless the Shepherd agrees to another kind for that quest
 
 `quests/000-thee-the-door.md` is the initiation quest — blocks all others until `prima.yaml` is named and `world/lore.md` has content.
 
@@ -159,7 +162,10 @@ custos is the origin mold for a constellation of repos. Branches in this repo de
 
 **`atelier/`** — Nursery. Concepts before they have names. Nothing here is finished — that is the point. The trigger to move on is the Shepherd's word: once the Shepherd says a concept is ready, custos routes it to the appropriate branch or repo.
 
-**`.shadow-well/`** — Shadow artesian. It holds pre-custody material not yet named, claimed, or routed. It is the `nowhere` counterpart to `.artesian/`'s `now_here`. Fragments, seeds, and shadow versions of ideas wait here before they reach `atelier/` or the formal mission board. The polarity and routing rules are in [`.shadow-well/README.md`](.shadow-well/README.md).
+**`.shadow-well/`** — Shadow artesian. It holds pre-custody material not yet named, claimed, or routed.
+It is the `nowhere` counterpart to `.artesian/`'s `now_here`.
+Fragments, seeds, and shadow versions of ideas wait here before they reach `atelier/` or the formal mission board.
+The polarity and routing rules are in [`.shadow-well/README.md`](.shadow-well/README.md).
 
 **`returns/`** — External agent stream returns. Each stream directory receives findings from the assigned AI model:
 
@@ -227,7 +233,7 @@ Session memory, append only. Five files, distinct purposes:
   5. Run `scan_lexeme.sh`.
   6. Commit and push.
   7. Optionally, write an After Action Review (AAR).
-- `AAR.md` — the After Action Review: *how* the turn went (process/friction/seeds), not what it produced. Same append-only spirit as `log.md`, different lens. Not every turn needs one.
+- `AAR.md` — *how* the turn went (process/friction/seeds), not what it produced. Same append-only spirit as `log.md`, different lens. Not every turn needs one.
 - `CULTIVATION.md` — cross-PR catalog of open design conflicts surfaced at closing time (e.g. competing naming systems introduced in separate PRs). Resolve or explicitly defer each entry when read; don't let it become an unread backlog.
 - `review-surface.md` — what review bots flagged on each PR, one plain sentence per flag, actionable or noise.
 
@@ -312,7 +318,9 @@ When creating a commission prompt for Claude, ChatGPT, Gemini, or Copilot, inclu
 3. The exact completion check command
 4. The PR template format (Intent, What Arrived, Resonance, Ethics Check)
 
-**Writing quests:** Every quest must have a deterministic `Completion Check` bash command. If a skill can't be checked that way, ask the Shepherd before writing the quest. Quests teach by requiring real use of a skill. Arc dependencies should be minimal.
+**Writing quests:** Every quest must have a deterministic `Completion Check` bash command, unless the Shepherd agrees to another kind for that quest.
+Quests teach by requiring real use of a skill.
+Arc dependencies should be minimal.
 
 **Lore tone:** Short, evocative. The terminal is the world, not a tool. Avoid classroom framing.
 
