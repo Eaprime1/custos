@@ -1,6 +1,6 @@
 # CHRONICLE
 
-**Chronicle № 0001**
+## Chronicle № 0001
 
 ## Prima-clock
 202606132321 → 202606140000

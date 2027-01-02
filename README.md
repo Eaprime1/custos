@@ -1,6 +1,6 @@
 # custos
 
-*guardian of the work you do from here*
+*guardian of the work you do from here.*
 
 custos is a prima terminal concept for the Pixel 8 — a structured, story-driven command environment that tends work as it arrives, tracks it as it moves, and remembers it when it is done.
 

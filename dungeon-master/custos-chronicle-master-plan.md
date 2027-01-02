@@ -46,7 +46,7 @@ These are system daemons in narrative form. Each character can only do what thei
 
 ## III. THE CHRONICLE PAGE FORMAT
 
-*DM's formal seed — received 202606140000 — Germ status — entering system*
+*DM's formal seed — received 202606140000 — Germ status — entering system.*
 
 Each completed adventure arc produces one Chronicle Page. Sections in order:
 
@@ -154,11 +154,12 @@ The action:
 
 ## VII. THE CHRONICLE BOOK
 
-*DM's vision — receiving it exactly as stated*
+*DM's vision — receiving it exactly as stated.*
 
 Years from now, the Chronicle Pages become:
 
-**Book I — The Blackjack Iteration**
+### Book I — The Blackjack Iteration
+
 - Chapter 1: The Founding of the Citadel
 - Chapter 3: The Discovery of the Reservoir  
 - Chapter 7: The Viceroy Question

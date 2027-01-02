@@ -1,6 +1,6 @@
 # CHRONICLE
 
-**Chronicle № 0002**
+## Chronicle № 0002
 
 ## Prima-clock
 202607090707
