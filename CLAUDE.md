@@ -85,7 +85,7 @@ Workarounds:
 The single source of truth for the concept, unless the Shepherd names an exception.
 It declares concept name/slug/version, runtime requirements, and references every component by path.
 If another file disagrees with it, raise the mismatch with the Shepherd instead of changing either file on your own.
-`concept.slug` must stay in sync with `unexusi/connect.yaml concept.slug`.
+`concept.slug` must stay in sync with `unexusi/connect.yaml concept.slug`, unless the Shepherd names an exception.
 
 ### Quests (`quests/`)
 
@@ -160,7 +160,8 @@ custos is the origin mold for a constellation of repos. Branches in this repo de
 
 **`vault/`** — Origin molds. Documents placed here have passed formal custody. Not directly edited outside a formal custody review — active work happens on Carbonite instances. `vault/spade-of-aces/` holds ♠️ pinnacle documents only.
 
-**`atelier/`** — Nursery. Concepts before they have names. Nothing here is finished — that is the point. The trigger to move on is the Shepherd's word: once the Shepherd says a concept is ready, custos routes it to the appropriate branch or repo.
+**`atelier/`** — Nursery. Concepts before they have names. Nothing here is finished — that is the point.
+The trigger to move on is the Shepherd's word: once the Shepherd says a concept is ready, custos routes it to the appropriate branch or repo.
 
 **`.shadow-well/`** — Shadow artesian. It holds pre-custody material not yet named, claimed, or routed.
 It is the `nowhere` counterpart to `.artesian/`'s `now_here`.
