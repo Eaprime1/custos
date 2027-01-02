@@ -29,7 +29,9 @@ jobs:
     # GitHub Actions rejects the whole expression at parse time when it's
     # included here (visible as phantom 0-job "push" failures for this
     # workflow on every commit, regardless of branch).
-    if: ${{ ((github.event.action == 'opened' && !github.event.pull_request.draft) || github.event.action == 'ready_for_review' || (github.event.action == 'labeled' && github.event.label.name == 'ai-review')) && github.event.pull_request.head.repo.fork == false && !contains(fromJSON('["Copilot","copilot[bot]","github-actions[bot]","dependabot[bot]"]'), github.actor) }}
+    # Go-live switch: when the owner sets REVIEW_CHAIN_LIVE to `true`, this older review stops and the
+    # review chain's gate 1 (label `recensio`) takes its place, so a PR is not billed twice.
+    if: ${{ vars.REVIEW_CHAIN_LIVE != 'true' && ((github.event.action == 'opened' && !github.event.pull_request.draft) || github.event.action == 'ready_for_review' || (github.event.action == 'labeled' && github.event.label.name == 'ai-review')) && github.event.pull_request.head.repo.fork == false && !contains(fromJSON('["Copilot","copilot[bot]","github-actions[bot]","dependabot[bot]"]'), github.actor) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
