@@ -7,12 +7,13 @@
 
 A store keeps a card imprinter for the day the terminal goes down. The clerk writes the sale by hand,
 calls in for approval, and keys the tickets in when the system returns. This is the same idea for
-sealing a PR. The main stream is `ultima probatio`. When the Latin words are in a mess, `finalize`
-and a handwritten ticket still get the work done.
+sealing a PR. The main stream is `^^^sigillum`. When the Latin words are in a mess, `finalize`
+and a handwritten ticket still get the work done. (Before December 2026 the main stream was
+`ultima probatio`, and the backup word needed `@claude` in front.)
 
 ## When to reach for it
 
-- The cue parser or the seal gate misreads a plain `ultima probatio`.
+- The cue parser or the seal gate misreads a plain `^^^sigillum`.
 - The cue record or labels disagree with the PR and nobody can say why.
 - Actions are down, or an approval prompt is stuck.
 - A word is in dispute and the PR must still close today.
@@ -22,11 +23,11 @@ and a handwritten ticket still get the work done.
 
 | Level | Method | What it needs |
 |---|---|---|
-| 1. Older cue | The owner comments `@claude finalize`. `finalize-pr.yml` still reads it. | Actions running. |
+| 1. Plain word | The owner comments `finalize` alone on its own line. `finalize-pr.yml` reads it, with no @. The older `@claude finalize` is still read for now. | Actions running. |
 | 2. Hand seal | The owner writes the ticket below in a PR comment, then states the seal in the conversation. | A person. |
 | 3. Paper ticket | The owner keeps the ticket in a file when GitHub is down. | Nothing. |
 
-Level 1 is the same seal by an older word. The footer and quote rules still apply to it. A navigo does
+Level 1 is the same seal by a plain word. The footer and quote rules still apply to it. A navigo does
 not post that cue unless the owner asks.
 
 ## The ticket
@@ -49,7 +50,7 @@ Carried over:  <what is deferred, with an owner and a destination>
 ## Keying it in when the system returns
 
 1. Post the ticket as a PR comment if it is not there already.
-2. Run the seal through the normal path once the words work again (`ultima probatio`).
+2. Run the seal through the normal path once the words work again (`^^^sigillum`).
 3. Add one line to `turns/log.md` naming the manual ticket and the reason.
 4. File what was learned about the mess through `queue/artesium-weir/`, so the words get fixed.
 

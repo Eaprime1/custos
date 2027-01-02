@@ -1,0 +1,15 @@
+# Repo Standard manifest (system-wide, every repo of Eaprime1).
+# One path per line. A line "a|b" passes when either path exists.
+# Lighter than tools/repo_hygiene_manifest.txt, which is custos's own
+# governance baseline. Read by tools/certified_ready.sh.
+# Source: docs/repo-standard.md. Prima-clock 202612270936.
+
+README.md
+LICENSE.md|LICENSE|LICENSE.txt
+SECURITY.md|.github/SECURITY.md
+.gitignore
+.github/CODEOWNERS|CODEOWNERS
+.github/PULL_REQUEST_TEMPLATE.md|.github/pull_request_template.md
+.github/dependabot.yml
+STATE.md
+driftwood/README.md

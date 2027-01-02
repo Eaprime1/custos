@@ -33,7 +33,7 @@ Reading, not the Shepherd's rule: a witness mark should say which document and w
 
 ## Not built
 
-- A full validation system. The Shepherd: "we need a full validation system built." Tracked as Jira NEXUS-14 and thread T14 in `.claude/threads.md`.
+- A full validation system. The Shepherd: "we need a full validation system built." Tracked as Jira NEXUS-14 and thread T19 in `.claude/threads.md`.
 - The Reference Mark log.
 - A place where marks are recorded together. Today they are written by hand in receipts like `.gemini/feed/202610310950_set-jmdfqh_signum-certification-seed.receipt.md`.
 

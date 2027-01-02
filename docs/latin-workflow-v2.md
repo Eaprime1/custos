@@ -4,6 +4,9 @@
 **Suit:** ♦️ Diamond, 2/3 plank. Decisions made by the Shepherd on 202610160811; workflow side built.
 **Builds on:** [`latin-workflow-glossary.md`](latin-workflow-glossary.md), [`latin-workflow-conversation-seed.md`](latin-workflow-conversation-seed.md)
 **Quick reference:** [`latin-lexemes.txt`](latin-lexemes.txt), plain text for Notepad
+**v2.2:** annuit, ratihabitio and the order, drafted 202611010342 UTC (see the end of this document).
+**v2.3:** `coniunctio`, `inspectio` and `observatio`, ruled by the Shepherd 2026-11-12 (see the end of this document).
+**v2.4:** the `^^^` call form, ruled by the Shepherd 2026-12-12 and 2026-12-13 and built in #557. It replaces the single-caret forms below (see the end of this document).
 **v2.1:** drafted 202610212355 UTC from the Shepherd's words at the oversight of #468, #469, #470 and #476. Proposal until the Shepherd rules; the two modifiers are built (parser and cue record), the rest is practice.
 
 The existing system works. This refines it and adds four things: a repair word, two ways to reach
@@ -19,9 +22,10 @@ contributors, a soft seal that sets a label, and a clear road from contributor w
 | 4 | Shepherd | `probatio` | The soft seal. Sets the `ready-for-oversight` label. The contributor states its readiness in a comment. |
 | 4a | Contributor | probatio note | One note to oversight after the label is set. See v2.1 below. |
 | 5 | Oversight | final oversight run | Report only. Lists flags. |
+| 5a | Oversight observer | `inspectio` | The review: re-check the claims, score M1 to M8, file the observation (`observatio`), tick the `inspected` box. A document before the seal, or a PR comment if the PR is already sealed. Practice only until T17. |
 | 6 | Shepherd | `emenda` | Asks contributors to repair the flags. Loops to step 3. |
 | 7 | Shepherd | `ultima probatio` | The final seal, on the owner's word only. If the words are in a mess, see the manual ticket. |
-| 8 | Shepherd | (says so in the conversation) | Merge by merge commit. |
+| 8 | Shepherd | `coniunctio` (or says so in the conversation) | Merge when ready, after the gates are checked. A concern becomes a `judicium` first. Merge by merge commit. |
 
 Steps 2 and 3 belong to the contributor. Step 6 sends a PR back. A person's push after the soft seal
 takes the label off, because a new head needs a new seal.
@@ -62,6 +66,8 @@ current head, update the description, counts and open items, and report what cha
 repeat every deep scan.
 
 ### `omnes` and `cuncti` — everyone, and the whole
+
+*Superseded by v2.4:* the call is now `^^^<trigger> [modifiers] [name]`, and `^^^` itself means *omnes*. The single-caret forms in this section are kept as the record. *Omnes* and *cuncti* (with *unexusi* and *custos*) stay as dated markers of the old form, not live names (Shepherd, 202612122035 PT).
 
 The caret needs a name. Two words reach more than one contributor.
 
@@ -130,13 +136,13 @@ Docs: docs/latin-workflow-v2.md in custos.
 
 | Piece | State |
 |---|---|
-| `cue-parser.js` reads `emenda`, `^omnes`, `^cuncti` and a bare `renovata`. | Built, 12 new test rows. |
+| `cue-parser.js` reads `emenda`, `^omnes`, `^cuncti` and a bare `renovata`. | Built, 12 new test rows. *Historical: since v2.4 (#557) the parser no longer reads `^omnes` or `^cuncti`.* |
 | `probatio-label.yml` and `probatio-label.js`: the soft seal sets and withdraws `ready-for-oversight`. | Built, with `tools/test_probatio_label.js` (15 rows). |
 | `latin-cue-record.yml` logs `emenda` and a bare `renovata`. | Built. |
 | `ready-for-oversight` in `.github/sovran-labels.yml`. | Built. The workflow also creates it if missing. |
 | `.claude/manual-finalize.md`: the backup method. | Built. |
 | This document, the glossary, the seed block and `latin-lexemes.txt`. | Updated. |
-| `finalize-pr.yml` | Unchanged. It still reads `@claude finalize` and `ultima probatio`. |
+| `finalize-pr.yml` | Unchanged. It still reads `@claude finalize` and `ultima probatio`. *Since #560 it also reads `^^^sigillum` and a plain `finalize` on its own line, owner only.* |
 
 ## Decided by the Shepherd (202610160811)
 
@@ -260,4 +266,99 @@ rejected would close this; it is a possible follow-up, not built.
 | Glossary and `latin-lexemes.txt`. | Updated. |
 | Thread register, Ask shape, probatio note, merge confirmation. | Practice only. No workflow reads them. |
 | `landed` box, rejected-cue notice. | Not built. |
+
+## v2.2 — The nod before the work: `annuit`, `ratihabitio` and the order
+
+**Drafted:** 202611010342 UTC from the Shepherd's words (202610311708 Pacific): "lets add annuit to our latin lexeme
+and update, and set the order." Proposal until the Shepherd rules. Nothing below is read by the cue parser or
+any workflow; these are Jira-side words and practice.
+
+### The two nods
+
+NEXUS-6 already defines them for a navigo's check-in. This section files them with the rest of the vocabulary.
+
+| Word | Weight | Use |
+|---|---|---|
+| `annuit` | Light | The ordinary check-in nod. Eric's comment on the check-in. |
+| `ratihabitio` | Full | Larger or official developments that need careful vetting first. Reserved, not the default. |
+
+Both are the Shepherd's own comment, so they carry his project-perspective read together with the navigo's
+affirmation. Neither seals, merges, sets a label or approves a PR. A navigo never posts either.
+
+### Same job as `placet`?
+
+Close, and the overlap is named, not resolved. `placet` is the nod on a GitHub mission issue that holds a
+`petitio`; it flips a label. `annuit` is the nod on a Jira check-in; it flips nothing. Both are the owner saying
+"begin." Whether to unify them is a JUDICIUM for the Shepherd.
+
+### The order
+
+| Step | Who | What happens |
+|---|---|---|
+| 1 | Navigo | Posts a check-in comment on NEXUS-6 and calls `prima recensio`: what it read, notes, gaps. No work before this. |
+| 2 | Oversight navigo | Replies: an affirmation to begin, or "address this first," naming what. |
+| 3 | Shepherd | `annuit` (or `ratihabitio`). Work may begin. |
+| 4 | Navigo | Works. Each reviewed item is logged as a child Task under NEXUS-1. |
+| 5 | | Each PR then takes the road of a PR (top of this document). |
+
+A navigo that works in several environments signs in once, with a descriptor per environment
+(for example `navigo_gemini-browser`, `navigo_gemini-notebook-radix`, `navigo_gemini`). More descriptors are
+added as comments on the same check-in.
+
+### A word for "subscribe" (JUDICIUM, undecided)
+
+The Shepherd asked for a Latin call that makes a conversation subscribe to a PR; conversations that cannot subscribe
+get the carried line (see "Reaching a contributor that is not subscribed"). Candidates, all project coinages:
+
+| Word | Sense | Fit |
+|---|---|---|
+| `sequere` | follow | Closest to what a subscription is. **Recommended.** |
+| `vigila` | keep watch | Fits the guardian theme; reads as more active than a subscription. |
+| `adsta` | stand by | Fits "wait for the PR"; says nothing about events. |
+
+A cue needs a parser change to be read (the parser rejects unknown words), so this stays practice until chosen.
+
+### What is built
+
+| Piece | State |
+|---|---|
+| Glossary rows and `latin-lexemes.txt` entries for `annuit` and `ratihabitio`. | Added. |
+| The order above. | Practice. Matches NEXUS-6. |
+| Parser or cue record reading either word; a subscribe word. | Not built. |
+## v2.3 — The merge word, the review word and the record word
+
+**Ruled:** `coniunctio`, `inspectio` and `observatio` by the Shepherd on 2026-11-12, in conversation with the oversight observer and the development conversation.
+
+| Word | Code | Meaning |
+|---|---|---|
+| `coniunctio` | CNJ | The owner's merge call: merge when ready. Gates first (checks, threads, the seal covers this head, file review, the `inspected` box). A concern becomes a `judicium`. |
+| `inspectio` | INS | The oversight observer's review of a PR. It ends in *inspected* or in flags. The observer never seals or merges. |
+| `observatio` | OBS | The observation, the record the review leaves in `turns/observations/`. |
+
+The oversight observer is a conversation of its own that takes a PR from the Shepherd's ready-for-review tag through the merge (thread T13). The owner gives the merge word only after the review is complete and filed.
+
+### Open, not built (thread T17)
+
+| Piece | State |
+|---|---|
+| The label that requests the review (the Shepherd's wording: *request oversight observation*) | The old name `ready-for-oversight` is hard-coded in `probatio-label.js`, `sovran-labels.yml`, `CLAUDE.md` and several docs. A rename is a Deck Master workflow PR with its tests. |
+| An `inspected` box in the PR template | Exists in the body of #520 only. The Shepherd wants the observer or an action to tick it, never the owner, so a tick cannot stand in for the review. A workflow would tick it only on a complete observer record, untick it on a new push, and be read by the seal or merge gate. |
+| A parser or cue record that reads `inspectio`, `observatio` or `coniunctio` | Not built. The parser rejects unknown words, so they are words for the conversation. *Historical: since v2.4 (#557) the parser reads `observatio` as a `^^^` trigger; `inspectio` and `coniunctio` are still not read.* |
+
+## v2.4 — The `^^^` call form
+
+**Ruled:** by the Shepherd on 2026-12-12 ("a single ^ can mean exponent ... no space between ^^^probatio", "Only ^^^ from now on") and 2026-12-13 (`^^^` as an *omnes* attention call, a plain name last, trigger words only, `ultima` as the final pass). Built in #557. Doc carbonite updated 202612130430.
+
+| Part | Rule |
+|---|---|
+| Form | `^^^<trigger> [modifiers] [name]`, at the start of a line, three carets and no space before the word |
+| `^^^` | *Omnes*: a call for everyone's attention |
+| Triggers, for now | `probatio`, `renovata`, `sigillum`, `recensio`, `observatio` |
+| Modifiers | the existing list, after the trigger (`^^^recensio ultima`) |
+| Name | optional, last, one of `claude`, `gemini`, `chatgpt`, `perplexity`; no `@`, so no GitHub account is notified |
+| `ultima` | in a `^^^` call: the final pass, only the changes the work needs, no new development |
+| `sigillum` | the seal word: `^^^sigillum` seals (owner only, since #560). The manual backup is `finalize` alone on its own line. The older `@claude finalize` is still read for now. |
+| Not cues | one, two or four carets; a space after the carets; `^^^prima` alone; the old name-first `^^^claude probatio` |
+
+Other actions (`emenda`, `refice`, `semina`, `sustine`, `cursus` and the rest) and the names `cuncti`, `unexusi` and `custos` are not `^^^` calls yet; they remain words for the conversation. Conversation ids (`set-4f2a1c`) are read only in the older `@claude` form.
 

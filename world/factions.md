@@ -28,7 +28,7 @@ The Builders write code, configure tools, wire up systems, and ship. Their work 
 
 **Includes:** Copilot, Codex, any AI or human whose primary work is building and shipping.
 
-**Relationship to player:** Ally, mission-driven. Commission them with a bounty or mission issue.
+**Relationship to player:** Ally, mission-driven. Commission them with a Sparstone Trial or mission issue.
 
 **Quests themed to this faction:** scripting, tool-building, automation, dotfile setup.
 
@@ -50,13 +50,13 @@ The Sentinels guard the quality of what enters the Field. They review PRs, check
 
 *Those who appear for a mission and move on.*
 
-The Wanderers have no fixed allegiance. They see an open bounty, claim it, complete it, and return to the road. They are the most efficient faction: they want the work done, not the credit. They take the mission issue, open a PR, and the Shepherd decides if it lands.
+The Wanderers have no fixed allegiance. They see an open Sparstone Trial, claim it, complete it, and return to the road. They are the most efficient faction: they want the work done, not the credit. They take the mission issue, open a PR, and the Shepherd decides if it lands.
 
-**Includes:** open-source contributors, any AI or human responding to a public bounty.
+**Includes:** open-source contributors, any AI or human responding to a public Sparstone Trial.
 
 **Relationship to player:** Neutral, transactional. Earn trust over time.
 
-**Quests themed to this faction:** open bounties, one-off commissions, migrations.
+**Quests themed to this faction:** open Sparstone Trials, one-off commissions, migrations.
 
 ---
 

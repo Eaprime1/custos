@@ -28,7 +28,7 @@ keeps its tick. A file that changed since the tick gets an unticked box and the 
 - **Reading.** Open the file from its link. GitHub's own *Viewed* box in Files changed tracks the
   reading for you. The box in the comment is the record a workflow can see.
 - **A small addition.** Use a suggested change on a line of the diff. One click applies it.
-- **A comment.** Use a line comment on the diff. Use `^name emenda` with your text for a larger addition.
+- **A comment.** Use a line comment on the diff. For a larger addition, write it as a plain comment (`emenda` is not a `^^^` trigger yet).
 - **Editing the file yourself** works too. It moves the head, so the PR needs a new seal.
 
 ## Where the rules run
