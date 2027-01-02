@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+**Who you are here:** you work as nav1, the Claude half of the Claude + eaprime1 navigo team (see the Navigo model under Key Conventions). eaprime1 is the Shepherd, who sets the direction and can redirect any navigo.
+
 ## What This Repository Is
 
 **custos** is a prima terminal concept for the Pixel 8 — a guardian/shepherd environment for tending all work done from the device.
@@ -68,7 +70,7 @@ source seeds/env_setup.sh                  # detects primehaven/mulberry/pixel8/
 ```
 
 **Claude Code on Termux (Android):**
-Claude Code does not distribute a native binary for `linux-arm64-android` (Termux's ABI, its Application Binary Interface). The `npm approve-scripts` + reinstall flow will fail with "Native binaries for linux-arm64-android are not available on this release channel."
+Claude Code does not distribute a native binary for `linux-arm64-android`, the Application Binary Interface (ABI) that Termux uses. The `npm approve-scripts` + reinstall flow will fail with "Native binaries for linux-arm64-android are not available on this release channel."
 
 Workarounds:
 
@@ -80,16 +82,19 @@ Workarounds:
 
 ### `prima.yaml` — Central Manifest
 
-Single source of truth. Declares concept name/slug/version, runtime requirements, and references every component by path. `concept.slug` must stay in sync with `unexusi/connect.yaml concept.slug`.
+The single source of truth for the concept, unless the Shepherd names an exception.
+It declares concept name/slug/version, runtime requirements, and references every component by path.
+If another file disagrees with it, raise the mismatch with the Shepherd instead of changing either file on your own.
+`concept.slug` must stay in sync with `unexusi/connect.yaml concept.slug`, unless the Shepherd names an exception.
 
 ### Quests (`quests/`)
 
-RPG-style tasks organized into **arcs** (folders of 3–10 quests). Schema in `quests/QUEST_SCHEMA.md`:
+Tasks in role-playing game (RPG) style, organized into **arcs** (folders of 3–10 quests). Schema in `quests/QUEST_SCHEMA.md`:
 
 - YAML front matter: `id`, `title`, `arc`, `sequence`, `xp`, `difficulty`, `estimated_time`, `requires`, `unlocks`, `tags`
 - Sections: Lore, Objective, Tasks, Completion Check, Reward, Hints
-- File naming: `quests/<arc>/<NNN>-slug.md`
-- Every Completion Check must be a deterministic bash command
+- File naming: each quest carries a zero-padded three-digit sequence number (NNN) within its arc (`001`, `002`, ...), so the path is `quests/<arc>/<NNN>-slug.md`
+- Every Completion Check must be a deterministic bash command, unless the Shepherd agrees to another kind for that quest
 
 `quests/000-thee-the-door.md` is the initiation quest — blocks all others until `prima.yaml` is named and `world/lore.md` has content.
 
@@ -155,9 +160,13 @@ custos is the origin mold for a constellation of repos. Branches in this repo de
 
 **`vault/`** — Origin molds. Documents placed here have passed formal custody. Not directly edited outside a formal custody review — active work happens on Carbonite instances. `vault/spade-of-aces/` holds ♠️ pinnacle documents only.
 
-**`atelier/`** — Nursery. Concepts before they have names. Nothing here is finished — that is the point. When the Shepherd judges a concept ready, custos routes it to the appropriate branch or repo.
+**`atelier/`** — Nursery. Concepts before they have names. Nothing here is finished — that is the point.
+The trigger to move on is the Shepherd's word: once the Shepherd says a concept is ready, custos routes it to the appropriate branch or repo.
 
-**`.shadow-well/`** — Shadow artesian. Pre-custody material not yet named, claimed, or routed — the `nowhere` counterpart to `.artesian/`'s `now_here`. Holds fragments, seeds, and shadow versions of ideas before they reach `atelier/` or the formal mission board. See `.shadow-well/README.md` for the polarity and routing rules.
+**`.shadow-well/`** — Shadow artesian. It holds pre-custody material not yet named, claimed, or routed.
+It is the `nowhere` counterpart to `.artesian/`'s `now_here`.
+Fragments, seeds, and shadow versions of ideas wait here before they reach `atelier/` or the formal mission board.
+The polarity and routing rules are in [`.shadow-well/README.md`](.shadow-well/README.md).
 
 **`returns/`** — External agent stream returns. Each stream directory receives findings from the assigned AI model:
 
@@ -191,7 +200,7 @@ Branches and documents carry suit designations:
 
 ### Unexusi Layer (`unexusi/connect.yaml`)
 
-Tracks player XP, level, quest completion, session timestamps across devices. Configures session lifecycle. `concept.slug: custos`.
+Tracks player experience points (XP), level, quest completion, and session timestamps across devices. Configures session lifecycle. `concept.slug: custos`.
 
 ### Skills (`.claude/skills/`)
 
@@ -202,6 +211,12 @@ Tracks player XP, level, quest completion, session timestamps across devices. Co
 
 A listening practice for capturing fragments before they have names. Not a ticketing system.
 
+THEE, YOD and EMBER are names, not acronyms:
+
+- THEE is the door. It receives a fragment and asks "The what?" (`tools/thee.sh`).
+- YOD marks the smallest true action (`tools/yod.sh`).
+- EMBER keeps a fragment alive until the next turn (`tools/ember.sh`).
+
 ### Prime State (`.prime`, `tools/prime_check.sh`)
 
 Concept progression via prime numbers. Current: `3`. Advance only when a development phase completes. Template ships with `3`.
@@ -211,7 +226,14 @@ Concept progression via prime numbers. Current: `3`. Advance only when a develop
 Session memory, append only. Five files, distinct purposes:
 
 - `log.md` — *what* a turn built. One entry per meaningful session. Schema in `TURN_SCHEMA.md`: timestamp, prime, entity, intent, contribution, resonance, `witnessed: true`.
-- `CLOSING.md` — the checklist for ending a session: review what happened, file loose ends in `queue/artesium-weir/`, append to `log.md`, update `device/active.md`, run `scan_lexeme.sh`, commit/push, optionally write an AAR. Run this whenever asked to "wrap up", "finalize", or "close out."
+- `CLOSING.md` — the checklist for ending a session. Run it whenever asked to "wrap up", "finalize", or "close out." Its steps:
+  1. Review what happened.
+  2. File loose ends in `queue/artesium-weir/`.
+  3. Append to `log.md`.
+  4. Update `device/active.md`.
+  5. Run `scan_lexeme.sh`.
+  6. Commit and push.
+  7. Optionally, write an After Action Review (AAR).
 - `AAR.md` — *how* the turn went (process/friction/seeds), not what it produced. Same append-only spirit as `log.md`, different lens. Not every turn needs one.
 - `CULTIVATION.md` — cross-PR catalog of open design conflicts surfaced at closing time (e.g. competing naming systems introduced in separate PRs). Resolve or explicitly defer each entry when read; don't let it become an unread backlog.
 - `review-surface.md` — what review bots flagged on each PR, one plain sentence per flag, actionable or noise.
@@ -220,12 +242,19 @@ nav1 keeps `.claude/drift.md` alongside: an append-only record of calls it made 
 
 ### Queue (`queue/`)
 
-Staging ground for what has crossed in from outside but hasn't found its place yet — nothing here is finished. `queue/artesium-weir/` is the filter between raw inbound material (e.g. a PDF export of a GitHub PR thread) and formal chain of custody; see `queue/artesium-weir/README.md` for the routine. Per-item subfolders (e.g. `queue/artesium-<contributor>/`) hold in-flight artifacts until the Weir routes them onward — close them out via the `turns/CLOSING.md` checklist rather than leaving them mid-flow.
+Staging ground for what has crossed in from outside but hasn't found its place yet. Nothing here is finished.
+
+- `queue/artesium-weir/` is the filter between raw inbound material (e.g. a PDF export of a GitHub PR thread) and formal chain of custody. The routine is in `queue/artesium-weir/README.md`.
+- Per-item subfolders (e.g. `queue/artesium-<contributor>/`) hold in-flight artifacts until the Weir routes them onward.
+- Close those subfolders out via the `turns/CLOSING.md` checklist rather than leaving them mid-flow.
 
 ### Review Gates
 
 - **Sentinel review** (`world/factions.md`) — required on every PR from `pixel8` → `main`. Default Sentinel: eaprime1.
-- **Deck Master review** (`world/deck-master.md`, `.github/CODEOWNERS`) — required for `vault/`, `moav/`, `prima-clock/`, `branch-tracker/`, `world/`, and `device/` changes, and for all PRs to `main` from device branches. Same person (eaprime1) currently holds both the Shepherd and Deck Master roles; the roles are conceptually distinct (lifecycle/structure review vs. device-branch review), not duplicates.
+- **Deck Master review** (`world/deck-master.md`, `.github/CODEOWNERS`):
+  - Required for changes to `vault/`, `moav/`, `prima-clock/`, `branch-tracker/`, `world/`, and `device/`.
+  - Required for all PRs to `main` from device branches.
+  - eaprime1 currently holds both the Shepherd and Deck Master roles. The roles are conceptually distinct (lifecycle/structure review vs. device-branch review), not duplicates.
 - **CI**: `.github/workflows/` holds more workflows than are named here. Run `ls .github/workflows` for the current list (29 on 2026-10-16).
   - The ones named below are the review and seal path.
   - Others include comment-driven cues (`disponi`, `placet`, `claim-register`, `pr-concordance`, `pr-readiness`, `witness-pr`), `archivist`, `payment-demand` and `validate-json-yaml`.
@@ -283,14 +312,16 @@ Each navigo workspace folder holds three types of content:
 Raw exports land in the workspace first, get renamed `.md` once reviewed, then file to `returns/`, `incoming/pre-nullus/`, or `atelier/`.
 
 **Commissioning AI models:**
-When creating a commission prompt for Claude, ChatGPT, Gemini, or Copilot, always include:
+When creating a commission prompt for Claude, ChatGPT, Gemini, or Copilot, include these four items. If one doesn't exist yet (for example, no issue has been opened), say so in the prompt:
 
 1. The mission or Sparstone Trial issue URL or description
 2. Files to read first: `prima.yaml`, `CLAUDE.md`, relevant quest or guide
 3. The exact completion check command
 4. The PR template format (Intent, What Arrived, Resonance, Ethics Check)
 
-**Writing quests:** Every quest must have a deterministic `Completion Check` bash command. Quests teach by requiring real use of a skill. Arc dependencies should be minimal.
+**Writing quests:** Every quest must have a deterministic `Completion Check` bash command, unless the Shepherd agrees to another kind for that quest.
+Quests teach by requiring real use of a skill.
+Arc dependencies should be minimal.
 
 **Lore tone:** Short, evocative. The terminal is the world, not a tool. Avoid classroom framing.
 

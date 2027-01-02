@@ -1,6 +1,6 @@
 # Custos — Sovran Shepherd
 
-*custos: guardian, keeper, protector (Latin)*
+*custos: guardian, keeper, protector (Latin).*
 
 ---
 

@@ -27,10 +27,10 @@ This summary is not a substitute for the license terms below. If the two conflic
 
 Except where otherwise noted (see "Content Not Covered," below), original content produced by this project — including conversational transcripts, derived documents, frameworks, terminology, and creative material authored by Eric Pace, contributing collaborators, and AI-assisted drafting under Eric Pace's direction — is licensed under:
 
-**Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**
+### Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
 
-Full legal code: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
-Human-readable deed: https://creativecommons.org/licenses/by-nc-sa/4.0/
+Full legal code: <https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode>
+Human-readable deed: <https://creativecommons.org/licenses/by-nc-sa/4.0/>
 
 Under this license, you are free to share and adapt the material for any purpose except commercial use, provided you:
 
@@ -44,7 +44,7 @@ Under this license, you are free to share and adapt the material for any purpose
 
 Commercial use of this content is not available under the standard license above. If you want to use this material commercially — including monetized derivative works, paid products, or licensed integrations — contact the project to negotiate a separate commercial license:
 
-**Contact:** primeunexusi@gmail.com
+**Contact:** <primeunexusi@gmail.com>
 
 This dual-track structure exists so the project can remain open for creative and noncommercial use while retaining the ability to support itself (donations, future missions, sustainability) from commercial interest in its work.
 

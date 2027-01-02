@@ -49,7 +49,7 @@ This project currently operates without external funding. If you find value in t
 
 ## Contact
 
-- **Project channel (clean):** primeunexusi@gmail.com
+- **Project channel (clean):** <primeunexusi@gmail.com>
 - **Public presence:** unexusi.com
 - **Hub repository:** github.com/eaprime1/custos
 
@@ -59,4 +59,4 @@ This project currently operates without external funding. If you find value in t
 
 This is the first formal draft of the project's license and custody notice (prima-clock 202608021015). It has not yet reached 3/3 PLANK or Pinnacle status. Expect revision as the project's legal understanding, entity structure, and contributor roster mature.
 
-*∞pace∞*
+∞pace∞

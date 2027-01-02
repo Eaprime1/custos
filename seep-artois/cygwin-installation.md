@@ -15,7 +15,7 @@ drawn_date: ""
 ## Source
 
 A 3-page print of the Cygwin "Installing and Updating Cygwin Packages" FAQ
-(https://www.cygwin.com/install.html, printed 6/13/26). It landed in an
+(<https://www.cygwin.com/install.html>, printed 6/13/26). It landed in an
 `artesian/` queue folder on the Shepherd's Windows machine — set aside before
 it had a name, per the usual artesian pattern.
 
