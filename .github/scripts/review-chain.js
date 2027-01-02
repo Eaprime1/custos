@@ -102,12 +102,16 @@ function substituteMayRecord(state, head, result) {
 // The gate-1 verdict from every substitute review on this head, read from the API rather than
 // one event, so a review whose event was dropped from the queue still counts. The latest review
 // of each reviewer stands; any change request among them makes the verdict emenda.
-function substituteVerdict(reviews, head, allowed) {
+function latestSubstituteReviews(reviews, head, allowed) {
   const latest = new Map();
   for (const r of reviews || []) {
     if (isSubstituteReview(r, head, allowed)) latest.set(String(r.user.login).toLowerCase(), r);
   }
-  const standing = [...latest.values()];
+  return [...latest.values()];
+}
+
+function substituteVerdict(reviews, head, allowed) {
+  const standing = latestSubstituteReviews(reviews, head, allowed);
   if (!standing.length) return null;
   const pick = standing.find((r) => vicariaResult(r.state) === 'emenda') || standing[standing.length - 1];
   return { result: vicariaResult(pick.state), by: pick.user.login, state: pick.state };
